@@ -1,0 +1,18 @@
+# Bases originais do IPPUC: ficam só na máquina de quem trabalha no projeto
+03_tratados/
+05_shapes.zip
+*.pdf
+dicionario_de_dados/*
+!dicionario_de_dados/CNAE_Detalhado_Completo_semvazio.csv
+
+# Ambiente local
+.claude/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Next.js (gerados no build)
+aba3_next/node_modules/
+aba3_next/.next/
+aba3_next/out/

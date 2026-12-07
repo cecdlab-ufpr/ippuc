@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+input[type='checkbox'], input[type='radio'] { accent-color: #008a4f; margin: 0; }
+
+/* Cantos retos em cartões, botões, filtros e controles (como no Portal da Transparência) */
+.cantos-retos [class*='rounded'] { border-radius: 0 !important; }
+
+/* Faixa de anos: dois cursores quadrados sobre a mesma trilha; só os cursores recebem o mouse */
+input.faixa {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0;
+  background: none; pointer-events: none; appearance: none; -webkit-appearance: none;
+}
+input.faixa::-webkit-slider-runnable-track { background: none; }
+input.faixa::-moz-range-track { background: none; }
+input.faixa::-webkit-slider-thumb {
+  -webkit-appearance: none; pointer-events: auto; cursor: pointer;
+  width: 16px; height: 16px; background: #fff; border: 2px solid #008a4f;
+}
+input.faixa::-moz-range-thumb {
+  pointer-events: auto; cursor: pointer; width: 14px; height: 14px; border-radius: 0;
+  background: #fff; border: 2px solid #008a4f;
+}
+input.faixa:focus-visible { outline: none; }
+input.faixa:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px #c9e5d4; }
+
+.maplibregl-popup-content { font: 12px var(--fonte), Roboto, sans-serif; padding: 5px 9px; }
+
+/* Nota técnica: mesmo desenho da página "Sobre os dados" do portal, em verde */
+html { scroll-padding-top: 72px; }
+.nota-sumario a { display: block; padding: 5px 8px; border-left: 3px solid transparent; color: #00593a; font-size: 13px; line-height: 1.35; }
+.nota-sumario a:hover { background: #e6f4ec; border-left-color: #008a4f; }
+.nota { color: #334155; font-size: 14.5px; line-height: 1.65; overflow-wrap: anywhere; }
+.nota h1 { font-size: 24px; font-weight: 700; color: #00593a; line-height: 1.25; margin: 0 0 12px; }
+.nota h2 { font-size: 18px; font-weight: 700; color: #00593a; margin: 32px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #8cc63f; }
+.nota h3 { font-size: 15.5px; font-weight: 700; color: #1f2528; margin: 22px 0 8px; }
+.nota p { margin: 0 0 10px; }
+.nota ul, .nota ol { margin: 0 0 12px; padding-left: 22px; }
+.nota ul { list-style: disc; }
+.nota ol { list-style: decimal; }
+.nota li { margin: 3px 0; }
+.nota strong { color: #0f172a; font-weight: 700; }
+.nota a { color: #008a4f; text-decoration: underline; }
+.nota code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; color: #00593a; padding: 1px 5px; overflow-wrap: anywhere; }
+.nota blockquote { margin: 12px 0; padding: 10px 14px; background: #e6f4ec; border-left: 4px solid #008a4f; color: #00593a; }
+.nota table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 8px 0 16px; font-size: 13.5px; }
+.nota th, .nota td { border: 1px solid #d9d9d9; padding: 7px 10px; text-align: left; vertical-align: top; overflow-wrap: normal; min-width: 7.5em; }
+.nota th { background: #e6f4ec; color: #00593a; font-weight: 700; }
+.nota td.text-right, .nota th.text-right { text-align: right; }
+.nota tr:nth-child(even) td { background: #f8fafc; }

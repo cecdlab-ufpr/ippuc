@@ -1,0 +1,372 @@
+/* Visual limpo: fundo cinza-claro e grafite, com o verde do IPPUC/Prefeitura nos controles.
+   Gráficos todos em verde; no mapa, azul = perímetro e bolhas do SERC.
+   Layout de tela cheia, sem scroll na página: cabeçalho | filtros (esq.) + mapa e gráficos (dir.) */
+:root {
+  --marinho: #1f2528;       /* grafite do site do IPPUC: títulos */
+  --azul: #1b5e9e;          /* SERC: mesmo azul do perímetro no mapa */
+  --verde-ippuc: #009d5a;   /* verde da faixa do site do IPPUC/Prefeitura */
+  --destaque: #008a4f;      /* verde um pouco mais escuro, para texto e controles */
+  --destaque-claro: #e6f4ec;
+  --destaque-borda: #b9dcc8;
+  --fundo: #ecedec;
+  --cartao: #ffffff;
+  --borda: #dcdfde;
+  --texto: #23292b;
+  --suave: #6f7778;
+
+  /* tema dos componentes do Dash 4 (slider, dropdown, checkbox) */
+  --Dash-Fill-Interactive-Strong: #008a4f;
+  --Dash-Fill-Interactive-Weak: #e6f4ec;
+  --Dash-Fill-Primary-Hover: #f1f8f4;
+  --Dash-Fill-Primary-Active: #e1f0e7;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+.app { height: 100vh; }
+.pagina { height: 100%; display: flex; flex-direction: column; }
+
+/* ---- cabeçalho */
+.cabecalho {
+  flex: none;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  background: var(--cartao);
+  border-top: 4px solid var(--verde-ippuc);   /* faixa verde, como no site do IPPUC */
+  border-bottom: 1px solid var(--borda);
+}
+.titulo { font-size: 18px; font-weight: 700; color: var(--marinho); }
+.subtitulo { font-size: 13px; color: var(--suave); }
+
+.acoes { margin-left: auto; }
+.botao {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--destaque);
+  text-decoration: none;
+  background: var(--cartao);
+  transition: background .15s, border-color .15s;
+}
+.botao:hover { background: var(--destaque-claro); border-color: var(--destaque-borda); }
+
+.logos { display: flex; align-items: center; gap: 22px; padding-left: 20px; margin-left: 4px; border-left: 1px solid var(--borda); }
+.logo { display: block; width: auto; }
+.logo-ippuc { height: 20px; }
+
+.corpo { flex: 1; min-height: 0; display: flex; }
+
+/* ---- filtros */
+.filtros {
+  flex: none;
+  width: 260px;
+  overflow-y: auto;            /* só rola em telas muito baixas */
+  overflow-x: hidden;          /* o "focus target" invisível do dropdown da 2ª coluna passava da borda */
+  padding: 14px 16px;
+  background: var(--cartao);
+  border-right: 1px solid var(--borda);
+  font-size: 13px;
+}
+.bloco { margin-bottom: 16px; }
+.duas-colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.rotulo {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--suave);
+  margin-bottom: 5px;
+}
+.opcoes label { display: inline-flex; align-items: center; gap: 5px; margin: 2px 12px 2px 0; cursor: pointer; }
+.opcoes input { margin: 0; accent-color: var(--destaque); }
+.dica { font-size: 11px; color: var(--suave); }
+
+/* bloco recolhível "Mais filtros" */
+.mais-filtros { margin: 0 0 16px; border: 1px solid var(--borda); border-radius: 6px; }
+.mais-filtros > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--destaque);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.mais-filtros > summary::-webkit-details-marker { display: none; }
+.mais-filtros > summary::before { content: "▸"; font-size: 10px; transition: transform .15s; }
+.mais-filtros[open] > summary::before { transform: rotate(90deg); }
+.mais-filtros > summary:hover { background: var(--destaque-claro); }
+.mais-filtros[open] > summary { border-bottom: 1px solid var(--borda); }
+.mais-filtros > .bloco { padding: 0 10px; }
+.mais-filtros > .bloco:first-of-type { padding-top: 10px; }
+.contador:not(:empty) {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: var(--destaque);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.filtros .dash-slider-range { background-color: var(--destaque); }
+.filtros .dash-slider-thumb { border-color: var(--destaque); background: var(--destaque); }
+/* marcas do período só nas pontas (2015 e 2025); sem as caixas de número que o Dash
+   mostra ao lado do slider quando sobra largura (no celular elas apareciam) */
+.filtros .dash-slider-mark { font-size: 11px; color: var(--suave); }
+.filtros .dash-range-slider-input { display: none !important; }
+
+/* ---- área da direita */
+.conteudo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.kpis { flex: none; display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 10px; align-items: end; }
+.kpi {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  padding: 7px 12px;
+}
+.kpi-rotulo { font-size: 11px; color: var(--suave); }
+.kpi-valor { font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--texto); }
+.kpi-serc .kpi-valor { color: var(--azul); }
+.kpi-legenda {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 0 4px 6px 8px;
+  font-size: 11px;
+  color: var(--suave);
+}
+.kpi-periodo { font-size: 14px; font-weight: 600; color: var(--texto); }
+
+.painel {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 10px;
+}
+.cartao {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  min-height: 0;
+  min-width: 0;
+}
+.mapa { position: relative; overflow: hidden; }
+
+/* caixa flutuante "Perímetros" (SERC, subsetores e regionais) no canto superior esquerdo do mapa */
+.perimetros {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  max-width: calc(100% - 170px);  /* não encosta no botão "Ver Curitiba inteira" */
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  padding: 4px 8px;
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .15);
+  font-size: 12px;
+  box-sizing: border-box;
+}
+.perimetros-titulo { font-size: 11px; font-weight: 500; color: var(--suave); margin-right: 2px; }
+.perimetros-opcoes { display: flex; flex-wrap: wrap; gap: 2px; }
+.perimetros-opcoes label { display: inline-flex; align-items: center; gap: 5px; padding: 3px 6px; margin: 0;
+                           border-radius: 4px; cursor: pointer; white-space: nowrap; }
+.perimetros-opcoes label:hover { background: #f4f6f5; }
+.perimetros-opcoes input { margin: 0; accent-color: var(--destaque); }
+.perimetros-opcoes label span { display: inline-flex; align-items: center; gap: 4px; }
+.amostra { display: inline-block; width: 12px; height: 0; border-top: 3px solid; border-radius: 2px; }
+
+.botao-cidade {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  padding: 6px 10px;
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .15);
+  font: 500 12px Roboto, "Segoe UI", system-ui, sans-serif;
+  color: var(--destaque);
+  cursor: pointer;
+}
+.botao-cidade:hover { background: var(--destaque-claro); }
+
+.coluna-graficos {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto 1fr 1fr;
+  gap: 10px;
+}
+.grafico { padding: 8px 12px 4px; }
+
+/* ---- cartão da região */
+.regiao { padding: 9px 12px; }
+.regiao-topo { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.regiao-nome { font-size: 15px; font-weight: 600; color: var(--texto); }
+.regiao-dir { text-align: right; }
+.regiao-num { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.regiao-part { font-size: 12px; color: var(--destaque); font-weight: 600; }
+
+.tabela { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.tabela th { color: var(--suave); font-weight: 400; text-align: right; padding: 2px 4px; }
+.tabela td { text-align: right; padding: 2px 4px; border-top: 1px solid #f0f2f5; }
+.tabela td:first-child, .tabela th:first-child { text-align: left; }
+.tabela td:last-child { color: var(--destaque); font-weight: 600; }
+
+/* ---- página de documentação (esta sim rola, dentro da área abaixo do cabeçalho) */
+.doc-corpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 820px);
+  justify-content: center;
+  gap: 40px;
+  padding: 28px 24px 60px;
+  scroll-behavior: smooth;
+}
+.doc-indice {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+.doc-indice a {
+  color: var(--texto);
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+.doc-indice a:hover { background: var(--destaque-claro); color: var(--destaque); }
+
+.doc-texto { font-size: 14.5px; line-height: 1.65; }
+.doc-texto section {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  padding: 4px 28px 14px;
+  margin-bottom: 16px;
+  scroll-margin-top: 12px;
+}
+.doc-texto h2 { font-size: 19px; color: var(--marinho); margin: 18px 0 8px; }
+.doc-texto h3 { font-size: 15px; color: var(--destaque); margin: 18px 0 4px; }
+.doc-texto p, .doc-texto li { color: #334354; }
+.doc-texto ul, .doc-texto ol { padding-left: 22px; }
+.doc-texto li { margin: 3px 0; }
+.doc-texto a { color: var(--destaque); }
+.doc-texto code {
+  font-size: 12.5px;
+  background: #f1f3f2;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--marinho);
+}
+.doc-texto blockquote {
+  margin: 12px 0;
+  padding: 8px 14px;
+  border-left: 3px solid var(--verde-ippuc);
+  background: #f3f8f5;
+  color: var(--suave);
+}
+.doc-texto blockquote p { margin: 0; color: var(--suave); }
+.doc-texto table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+.doc-texto th { text-align: left; color: var(--suave); font-weight: 500; border-bottom: 1px solid var(--borda); padding: 6px 8px; }
+.doc-texto td { border-bottom: 1px solid #f0f2f5; padding: 6px 8px; vertical-align: top; }
+
+/* ---- botão "Filtros": só existe no celular */
+.botao-filtros { display: none; }
+
+/* ---- celular e tablet em pé: tudo em uma coluna, página com rolagem */
+@media (max-width: 860px) {
+  html, body { overflow: auto; height: auto; }
+  .app, .pagina { height: auto; min-height: 100vh; }
+
+  /* cabeçalho: título + botão na 1ª linha, subtítulo e logos abaixo */
+  .cabecalho { height: auto; flex-wrap: wrap; gap: 6px 10px; padding: 10px 14px; }
+  .titulo { font-size: 16px; flex: 1 1 auto; }
+  .subtitulo { order: 3; width: 100%; font-size: 12px; }
+  .acoes { margin-left: 0; }
+  .logos { order: 4; width: 100%; margin: 4px 0 0; padding: 8px 0 0; border-left: none;
+           border-top: 1px solid var(--borda); gap: 18px; }
+  .logo-ippuc { height: 17px; }
+
+  .corpo { flex-direction: column; }
+
+  .botao-filtros {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 10px 10px 0;
+    padding: 10px 14px;
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+    background: var(--cartao);
+    color: var(--destaque);
+    font: 500 14px Roboto, "Segoe UI", system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .botao-filtros::after { content: "▾"; }
+  .botao-filtros.aberto { border-radius: 6px 6px 0 0; border-bottom-color: transparent; }
+  .botao-filtros.aberto::after { content: "▴"; }
+
+  .filtros { display: none; width: auto; overflow: visible; margin: 0 10px; border: 1px solid var(--borda);
+             border-top: none; border-radius: 0 0 6px 6px; font-size: 14px; }
+  .filtros.aberto { display: block; }
+
+  .conteudo { padding: 10px; }
+
+  /* números: 2 por linha; indicador e período viram uma faixa no topo */
+  .kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi-legenda { order: -1; grid-column: 1 / -1; flex-direction: row; justify-content: space-between;
+                 align-items: baseline; padding: 0 2px; }
+  .kpi-valor { font-size: 19px; }
+
+  /* mapa e gráficos empilhados, com alturas fixas */
+  .painel { grid-template-columns: 1fr; }
+  .mapa { height: 62vh; min-height: 340px; }
+  /* perímetros abaixo do botão "Ver Curitiba inteira", em linhas, ocupando a largura do mapa */
+  .perimetros { top: 46px; right: 10px; max-width: none; padding: 3px 6px; font-size: 11.5px; }
+  .perimetros-opcoes label { padding: 2px 4px; }
+  .coluna-graficos { grid-template-rows: auto 320px 340px; }
+
+  /* documentação */
+  .doc-corpo { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px 10px 40px; overflow: visible; }
+  .doc-indice { position: static; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  .doc-indice .rotulo { width: 100%; }
+  .doc-indice a { padding: 4px 8px; background: var(--cartao); border: 1px solid var(--borda); font-size: 12.5px; }
+  .doc-texto { font-size: 14px; }
+  .doc-texto section { padding: 2px 14px 10px; }
+  .doc-texto table { display: block; overflow-x: auto; }
+}

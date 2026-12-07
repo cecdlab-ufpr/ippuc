@@ -1,0 +1,7 @@
+pandas
+pyarrow
+openpyxl
+numpy
+shapely>=2.0
+dash>=3
+plotly>=6
