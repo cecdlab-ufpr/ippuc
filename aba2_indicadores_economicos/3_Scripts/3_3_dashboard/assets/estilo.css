@@ -1,0 +1,183 @@
+/*
+  estilo.css: a aparência do painel. O Dash lê sozinho todo arquivo .css da pasta assets/.
+  As cores ficam como variáveis (--nome) no :root, para mudar num lugar só. As cores dos
+  gráficos ficam em 2_Metadados/2_1_configuracoes/painel.yaml (grafico > cores): as mesmas daqui,
+  mude nos dois. Só o modo claro.
+
+  Como a página se arruma:
+    - .pagina tem a altura da janela (100vh) e põe as partes uma embaixo da outra (flex, column);
+    - cada parte fica com a altura de que precisa, menos o "corpo" (.corpo), que fica com toda
+      a altura que sobra (flex: 1);
+    - dentro do corpo, lado a lado: à esquerda (.principal), os cartões e, embaixo deles, a caixa
+      do gráfico (.grafico-caixa), com a altura que sobra; à direita, o cartão de observações
+      (.observacoes), do alto dos cartões ao pé do gráfico;
+    - com dois gráficos (classe "dois-graficos", app.py graficos()), cada um tem a altura da
+      janela menos a de tudo o que não é o gráfico na primeira tela (--fora-do-grafico), e a
+      página rola. Sem a classe, o segundo gráfico fica escondido e a página cabe numa tela;
+    - a fórmula, as notas e a tabela, quando abertas, rolam dentro da sua própria caixa;
+    - numa tela estreita (menos de 760 px, um celular), a página rola, com os gráficos de altura
+      fixa e as observações embaixo deles.
+*/
+:root {
+  --fundo-pagina: #fcfeff;
+  --fundo: #fcfcfb;
+  --texto-1: #0b0b0b;
+  --texto-2: #52514e;
+  --texto-mudo: #898781;
+  --grade: #e1e0d9;
+  --borda: rgba(11, 11, 11, 0.10);
+  --destaque: #2a78d6;
+  --aviso: #8a5a00;
+  --fonte: system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* A altura de tudo o que não é o gráfico na primeira tela (título, filtros, atalhos, cartões,
+     as linhas da fórmula, das notas e da tabela, e os espaços), num computador. Medida no Edge,
+     com um gráfico só: a janela menos 327 px em 1366 x 768, 1536 x 864 e 1920 x 1080. */
+  --fora-do-grafico: 327px;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo-pagina);
+  color: var(--texto-1);
+  font-family: var(--fonte);
+}
+
+.pagina {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  box-sizing: border-box;   /* a altura de 100vh já inclui o padding */
+  height: 100vh;            /* a altura da janela */
+  height: 100dvh;           /* ...sem contar as barras do navegador, onde o navegador entende dvh */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;                 /* o espaço entre as partes */
+}
+
+/* O título e a linha de baixo dele, lado a lado. */
+.pagina > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+h1 { font-size: 20px; font-weight: 600; margin: 0; }
+h2 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+.sub { color: var(--texto-2); font-size: 13px; margin: 0; }
+
+/* Os filtros: numa linha só, acima de tudo o que eles mudam. */
+.filtros, .atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: flex-end;
+}
+.campo { display: flex; flex-direction: column; gap: 2px; min-width: 130px; }
+.campo:first-child { min-width: 320px; }
+.campo-rotulo { font-size: 12px; color: var(--texto-mudo); }
+.radio label { margin-right: 12px; font-size: 14px; }
+.ano { width: 120px; }
+
+.atalhos { align-items: center; gap: 8px; }
+.atalhos button {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: var(--fundo);
+  color: var(--texto-1);
+  cursor: pointer;
+}
+.atalhos button:hover { background: #f0efec; }
+.atalhos button.ativo { border-color: var(--destaque); box-shadow: inset 0 0 0 1px var(--destaque); font-weight: 600; }
+/* A caixa "Um ano" com a altura dos botões (27 px). Ela é um dcc.Dropdown, que o Dash desenha
+   como um <button>: a regra acima também vale para ela e põe 4 px em cima e embaixo, e o Dash dá
+   32 px de altura mínima à parte de dentro. 25 px + as bordas de 1 px = 27 px. */
+.atalhos button.ano { padding-top: 0; padding-bottom: 0; }
+.ano .dash-dropdown-grid-container { min-height: 25px; }
+
+/* O período escolhido, à direita na linha dos atalhos (margin-left: auto empurra para a direita). */
+.periodo { color: var(--texto-2); font-size: 13px; margin-left: auto; }
+
+/* Os cartões: um por área. */
+.cartoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.cartao {
+  flex: 1 1 220px;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.cartao-rotulo { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--texto-2); }
+.amostra { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.cartao-valor { font-size: 24px; font-weight: 600; line-height: 1.2; margin: 2px 0; }
+.cartao-sub { font-size: 12px; color: var(--texto-mudo); }
+
+/* O corpo: fica com toda a altura que sobra na página e põe lado a lado a parte principal (os
+   cartões e os gráficos) e o cartão de observações. */
+.corpo { flex: 1 1 0; display: flex; gap: 8px; }
+.principal { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+
+/* A caixa do gráfico: fica com a altura que sobra embaixo dos cartões, mas nunca menos que
+   min-height. O gráfico preenche a caixa inteira (position: absolute com os quatro lados em 0),
+   e o Plotly o redesenha quando a caixa muda de tamanho. */
+.grafico-caixa { flex: 1 1 0; min-height: 280px; position: relative; }
+.grafico { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+
+/* Os dois gráficos: a página fica com a altura do que ela tem e rola; cada gráfico, com a altura
+   que o gráfico único tem numa tela, e nunca menos que 280 px. */
+.pagina.dois-graficos { height: auto; min-height: 100vh; min-height: 100dvh; }
+.pagina.dois-graficos .corpo { flex: none; }
+.pagina.dois-graficos .grafico-caixa {
+  flex: none;
+  height: max(280px, calc(100vh - var(--fora-do-grafico)));
+  height: max(280px, calc(100dvh - var(--fora-do-grafico)));
+}
+.pagina:not(.dois-graficos) #grafico-serc-caixa { display: none; }
+
+/* O cartão de observações, à direita: a metade da largura de um dos 3 cartões, (W - 16 px) / 6
+   (cerca de 220 px numa janela de 1366 px). Um texto mais comprido rola dentro dele. contain: size
+   faz o navegador não usar o texto do cartão para decidir a altura do corpo; sem ele, um texto
+   comprido deixaria o corpo mais alto que a tela. */
+.observacoes {
+  flex: 0 0 calc((100% - 16px) / 6);
+  box-sizing: border-box;
+  contain: size;
+  overflow: auto;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.obs-como { font-size: 12px; color: var(--texto-mudo); margin: 0 0 8px; }
+.obs-area { margin-bottom: 8px; }
+.obs-area ul { margin: 4px 0 0; padding-left: 16px; font-size: 13px; color: var(--texto-1); }
+.obs-area li { margin-bottom: 4px; }
+
+/* As seções que abrem e fecham. Abertas, rolam dentro da sua caixa (max-height + overflow). */
+.detalhes summary { cursor: pointer; color: var(--texto-2); font-size: 14px; }
+.detalhes[open] > div { margin-top: 6px; overflow: auto; }
+.notas[open] > div { max-height: 28vh; }
+.detalhes:not(.notas)[open] > div { max-height: 38vh; }
+
+/* A fórmula: pre-line mantém as quebras de linha que o texto tiver. */
+.formula p { margin: 0; white-space: pre-line; color: var(--texto-2); font-size: 14px; }
+
+.notas { color: var(--texto-2); font-size: 14px; }
+.notas ul { margin: 0; padding-left: 20px; }
+.notas li { margin-bottom: 4px; }
+.notas li.aviso { color: var(--aviso); }
+
+.tabela { border-collapse: collapse; font-size: 13px; background: var(--fundo); }
+.tabela th, .tabela td { padding: 4px 12px; border-bottom: 1px solid var(--grade); text-align: left; }
+.tabela .num { text-align: right; font-variant-numeric: tabular-nums; }
+/* O cabeçalho da tabela fica parado em cima enquanto ela rola dentro da caixa (sticky). */
+.tabela th { color: var(--texto-mudo); font-weight: 600; position: sticky; top: 0; background: var(--fundo-pagina); }
+
+/* Numa tela estreita (um celular), a página rola: os filtros e os cartões ocupam várias linhas, e
+   não sobraria altura para os gráficos. */
+@media (max-width: 760px) {
+  .pagina { height: auto; }
+  .corpo { flex: none; flex-direction: column; }
+  .principal { flex: none; }
+  .grafico-caixa, .pagina.dois-graficos .grafico-caixa { flex: none; height: 600px; }
+  .observacoes { flex: none; contain: none; }
+  .campo:first-child { min-width: 0; flex: 1 1 100%; }
+  .periodo { margin-left: 0; flex: 1 1 100%; }
+}

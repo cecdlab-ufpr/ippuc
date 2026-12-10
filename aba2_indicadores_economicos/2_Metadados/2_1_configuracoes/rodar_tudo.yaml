@@ -1,0 +1,32 @@
+# rodar_tudo.yaml: as etapas que 3_Scripts/rodar_tudo.py roda, em ordem, e onde ele grava o
+# registro de cada execução.
+#
+# Como rodar (da pasta do projeto):  py -B 3_Scripts/rodar_tudo.py
+#
+# O QUE CADA ETAPA PRECISA TER
+#   Um script .py com uma função main() que faz a etapa inteira e devolve o resumo dela: um
+#   dicionário com a lista "o_que_deu_errado" (vazia quando nada deu errado). O resumo das bases
+#   tratadas tem "bases"; o dos indicadores tem "indicadores"; os dois têm "versoes". O registro
+#   usa essas partes para dizer o que mudou desde a execução anterior.
+#
+# QUANDO UMA ETAPA PARA
+#   Dentro de cada etapa nada para a execução: o que deu errado é impresso e fica no resumo dela.
+#   Mas, se a etapa inteira não consegue rodar (por exemplo, o seu .yaml não pode ser lido, ou o
+#   Python dá um erro), as etapas seguintes não rodam, porque as entradas delas não seriam
+#   confiáveis. O erro fica no topo do registro.
+#
+# MUDANÇAS COMUNS
+#   Etapa nova: uma linha em "etapas", na posição em que ela deve rodar, com um nome (o que o
+#   registro mostra) e o caminho do script, a partir da pasta do projeto.
+#   O painel não é uma etapa: ele só lê o que as etapas gravam (rode-o à parte).
+
+etapas:
+  - nome: Tratamento das bases
+    script: 3_Scripts/3_1_tratamento_dos_dados/tratar_bases.py
+  - nome: Cálculo dos indicadores
+    script: 3_Scripts/3_2_calculo_indicadores/calcular_indicadores.py
+
+pasta_dos_registros: 4_Relatorio/execucoes
+  # A pasta do registro de cada execução, a partir da pasta do projeto: AAAA-MM-DD_HHMM.md (para
+  # ler) e AAAA-MM-DD_HHMM.json (o mesmo conteúdo, para o código). A execução seguinte se compara
+  # com o .json mais recente desta pasta. Os registros não vão para o git (.gitignore).

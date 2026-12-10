@@ -1,0 +1,335 @@
+# indicadores.yaml: como cada indicador econômico é calculado a partir das bases tratadas.
+#
+# O script 3_Scripts/3_2_calculo_indicadores/calcular_indicadores.py só aplica o que está
+# aqui: para mudar um indicador, mude este arquivo, não o código. O painel lê daqui os textos
+# (nome, fórmula, unidade, notas) e os marcos; os números ele lê da pasta das tabelas.
+# Como rodar (da pasta do projeto):  py -B 3_Scripts/3_2_calculo_indicadores/calcular_indicadores.py
+#
+# Cada execução grava, na pasta das tabelas dos indicadores:
+#   valores_dos_indicadores.csv   uma linha por indicador, linha do gráfico, área, marco (só
+#                                 ECO-05) e pedaço de mês: numerador, denominador (vazio numa
+#                                 contagem) e deixados_de_fora (as colunas: geral >
+#                                 colunas_do_arquivo_valores)
+#   resumo_dos_indicadores.json   o resumo da execução; o que deu errado fica no topo
+#
+# VALORES ANORMAIS: FICAM DE FORA SEM PRECISAR LISTAR
+#   Os valores anormais são os da tabela de problemas de cada base tratada (as conferências de
+#   tratamento_das_bases.yaml). Um alvará com valor anormal numa coluna que o indicador usa (nas
+#   condições da área, da linha, do denominador e do numerador, na data ou no fechamento) fica
+#   de fora do numerador e do denominador e é contado em deixados_de_fora (decidido em
+#   2026-12-10). Só fica de fora quem o valor anormal poderia mudar: um alvará que já
+#   está fora da área, por exemplo, não conta. "deixar_de_fora" (em cada indicador) serve só
+#   para valores anormais que o tratamento não vê. Exceção: um alvará com a "data" anormal não
+#   cai em nenhum pedaço de mês, então não entra no .csv; o resumo o conta em sem_data (na
+#   permanência ele entra em deixados_de_fora: não se sabe se foi emitido antes do marco).
+#
+# PEDAÇOS DE MÊS
+#   Cada mês, de inicio_das_series até a última data da coluna "data" do indicador, é um pedaço;
+#   um mês com um marco dentro vira dois (ex.: 01-17/12/2025 e 18-31/12/2025). Todo pedaço é
+#   gravado, também quando dá 0. Um período escolhido no painel soma os seus pedaços (ECO-05:
+#   vale o último pedaço).
+#
+# MUDANÇAS COMUNS
+#   Marco novo: uma linha em "marcos".
+#   Mudar um filtro: mude a condição em "condicoes" (vale para todo indicador que a usa).
+#   Mudar um texto do painel: mude o texto no indicador ou em "notas_comuns".
+#   Linha nova num gráfico: crie-a em "linhas" e ponha o nome dela nas "linhas" do indicador.
+#   Indicador novo de um tipo que já existe: copie um indicador e mude o que for diferente.
+#   Tipo novo de cálculo: uma função no script e uma linha no dicionário TIPOS.
+#
+# CONDIÇÕES (em "condicoes": cada uma tem "coluna" e uma regra; valem na tabela do indicador)
+#   valores: [...]                 o valor é um destes (um valor que não aparece na coluna dá aviso)
+#   preenchida: true               o valor não está vazio
+#   na_tabela: {tabela, coluna, onde}
+#                                  o valor está na coluna de outra tabela (de "tabelas"); "onde",
+#                                  opcional, é uma condição que escolhe as linhas dessa tabela
+#   fora_da_tabela: {tabela, coluna, onde}   o contrário de na_tabela
+#   primeiro_na_area: {data, desempate}
+#                                  é o primeiro alvará deste valor (ex.: do CPF/CNPJ) na área: o de
+#                                  "data" mais antiga; na mesma data, o de menor "desempate"
+#                                  (comparado como número). Se o mesmo valor tem um alvará com data
+#                                  desconhecida, não se sabe qual veio primeiro: fica de fora
+#
+# CHAVES DE CADA INDICADOR
+#   nome, indicador, formula, unidade, base_de_dados, observacoes_ippuc
+#                  os textos da planilha do IPPUC (2_0_documentos_ippuc/Indicadores_Economicos_
+#                  incentivo_e_impacto_final.xlsx, aba Econômico), como escritos
+#   tipo           contagem       numerador = os alvarás do pedaço que cumprem as condições
+#                  razao          denominador = os do pedaço que cumprem as condições do
+#                                 denominador; numerador = destes, os que cumprem as do numerador
+#                  permanencia    para cada marco: denominador = os emitidos antes do marco e
+#                                 abertos no dia do marco; numerador = destes, os ainda abertos no
+#                                 último dia de cada pedaço depois do marco
+#                  sobrevivencia  denominador = os que completam "anos" anos de emitidos no pedaço
+#                                 (o dia da emissão + anos); numerador = destes, os não fechados
+#                                 até esse dia ("anos" fica na linha)
+#   tabela         a tabela (de "tabelas") em que se conta
+#   data           a coluna de data que põe cada alvará num pedaço
+#   fechamento     (permanencia, sobrevivencia) a data de fechamento; vazia = aberto (o tratamento
+#                  só aceita o vazio num alvará ATIVO+; num NÃO ATIVO, o vazio é valor anormal)
+#   areas, linhas  os nomes (de "areas" e "linhas") em que o indicador é calculado
+#   denominador, numerador   nomes de "condicoes", que se somam às da área e da linha
+#   deixar_de_fora nomes de "condicoes": onde a condição é verdadeira, o valor da coluna dela vira
+#                  anormal só neste indicador (o motivo é o nome da condição)
+#   notas          as regras aplicadas, como o painel as mostra
+#
+# De onde vêm as escolhas: os marcos, o início das séries, as áreas, as linhas e as regras de cada
+# indicador foram decididos entre 2026-11-14 e 2026-11-27, com as mudanças de 2026-12-10: os
+# valores anormais ficam de fora (também a data de emissão 1900-01-01); um código de atividade
+# principal vazio ou fora da tabela CNAE é valor anormal; e não há filtro de atendimento presencial.
+
+geral:                       # pastas e arquivos: a partir da pasta do projeto
+  configuracao_do_tratamento: 2_Metadados/2_1_configuracoes/tratamento_das_bases.yaml
+                             # de lá vêm a pasta, os sufixos e a coluna_linha das bases tratadas,
+                             # e as tabelas de referência (ex.: CNAE)
+  pasta_tabelas_indicadores: 1_Dados/1_3_tabelas_indicadores
+  arquivo_valores: valores_dos_indicadores.csv
+  arquivo_resumo: resumo_dos_indicadores.json
+  separador: ";"             # do .csv; abre direto no Excel em português
+  codificacao: utf-8-sig     # o Excel reconhece os acentos
+  inicio_das_series: "2015-01-01"
+  colunas_do_arquivo_valores:  # as colunas de valores_dos_indicadores.csv, na ordem, com o dtype
+                               # de cada uma. O script grava o .csv com estes dtypes e o painel o
+                               # lê com eles. Os nomes são usados pelo script e pelo painel: não
+                               # os mude aqui sem mudar o código.
+    indicador: {dtype: str, descricao: "o id do indicador (ex.: ECO-01), uma chave de 'indicadores'"}
+    linha: {dtype: str, descricao: "o id da linha do gráfico, uma chave de 'linhas'"}
+    area: {dtype: str, descricao: "o nome da área, uma chave de 'areas'"}
+    marco: {dtype: str, descricao: "o id do marco, uma chave de 'marcos'; só na permanência (ECO-05), que tem uma curva por marco; vazio nos outros"}
+    primeiro_dia: {dtype: "datetime64[us]", descricao: "o primeiro dia do pedaço de mês (AAAA-MM-DD)"}
+    ultimo_dia: {dtype: "datetime64[us]", descricao: "o último dia do pedaço de mês (AAAA-MM-DD)"}
+    numerador: {dtype: Int64, descricao: "os alvarás do pedaço que entram no numerador (ver o 'tipo' do indicador)"}
+    denominador: {dtype: Int64, descricao: "os alvarás do pedaço que entram no denominador; vazio numa contagem; na permanência, o mesmo em todo pedaço de um marco"}
+    deixados_de_fora: {dtype: Int64, descricao: "os alvarás do pedaço deixados de fora por um valor anormal numa coluna que o indicador usa; na permanência, o mesmo em todo pedaço de um marco"}
+
+marcos:                      # principal: true = o marco que o painel mostra primeiro
+  - id: lc150
+    nome: LC 150
+    data: "2025-12-18"
+    principal: true
+    fonte: "Lei Complementar 150, de 18/12/2025: cria o programa e o SERC"
+  - id: decretos_418_422
+    nome: Decretos 418–422
+    data: "2026-03-31"
+    principal: false
+    fonte: "Decretos 418 a 422, de 31/03/2026: regulamentam os incentivos"
+  - id: decreto_1109
+    nome: Decreto 1109
+    data: "2026-08-13"
+    principal: false
+    fonte: "Decreto 1109, de 13/08/2026: critérios do retrofit"
+
+tabelas:                     # base_tratada: o nome da base em tratamento_das_bases.yaml
+  alvaras: {base_tratada: Alvaras_Comerciais_Curitiba}
+  alvaras_serc: {base_tratada: Alvaras_Comerciais_SERC}
+  lotes_serc: {base_tratada: Lotes_SERC}
+  cnae: {tabela_de_referencia: CNAE}
+
+condicoes:
+  no_serc:                   # o alvará da cidade está na base do SERC (a ligação é o objectid)
+    coluna: objectid
+    na_tabela: {tabela: alvaras_serc, coluna: objectid}
+  fora_do_serc:
+    coluna: objectid
+    fora_da_tabela: {tabela: alvaras_serc, coluna: objectid}
+  estrategica:               # a atividade principal está no Decreto 420 (a coluna preenchida)
+    coluna: cod_ativ_principal_rev
+    na_tabela:
+      tabela: cnae
+      coluna: Código Atividade Revisado
+      onde: {coluna: Decreto 420 Ctba. De volta ao Centro Corrigido, preenchida: true}
+  turistica:                 # a atividade principal está no grupo de turismo do Decreto 420
+    coluna: cod_ativ_principal_rev
+    na_tabela:
+      tabela: cnae
+      coluna: Código Atividade Revisado
+      onde: {coluna: Decreto 420 Ctba. De volta ao Centro Corrigido, valores: [Atividades Turísticas]}
+  em_lote_uip:               # o lote do alvará tem UIP na base Lotes SERC
+    coluna: indicacao_fiscal
+    na_tabela:
+      tabela: lotes_serc
+      coluna: indicacao_fiscal
+      onde: {coluna: uip, valores: [true]}
+  fora_dos_lotes_serc:       # usada em deixar_de_fora: não se sabe se o lote tem UIP
+    coluna: indicacao_fiscal
+    fora_da_tabela: {tabela: lotes_serc, coluna: indicacao_fiscal}
+  autonomo:
+    coluna: tipo_negocio_simplificado
+    valores: [AUTONOMO]
+  mei:
+    coluna: tipo_negocio_simplificado
+    valores: [MEI]
+  primeiro_do_cpf_cnpj_na_area:   # "nova empresa": o primeiro alvará do CPF/CNPJ na área
+    coluna: num_cpf_cnpj
+    primeiro_na_area: {data: dta_emissao_alv_com_corrigido, desempate: objectid}
+
+areas:                       # o nome mostrado no painel: as condições
+  Curitiba: []
+  SERC: [no_serc]
+  Curitiba (sem SERC): [fora_do_serc]
+
+linhas:                      # o id: o nome mostrado no painel e as condições
+  alvaras: {nome: Alvarás emitidos, condicoes: []}
+  novas_empresas: {nome: Novas empresas na área, condicoes: [primeiro_do_cpf_cnpj_na_area]}
+  autonomo_alvaras: {nome: "AUTONOMO: alvarás emitidos", condicoes: [autonomo]}
+  autonomo_novas_empresas: {nome: "AUTONOMO: novos na área", condicoes: [autonomo, primeiro_do_cpf_cnpj_na_area]}
+  mei_alvaras: {nome: "MEI: alvarás emitidos", condicoes: [mei]}
+  mei_novas_empresas: {nome: "MEI: novos na área", condicoes: [mei, primeiro_do_cpf_cnpj_na_area]}
+  abertos_no_marco: {nome: Alvarás abertos no marco, condicoes: []}
+  ativos_2_anos: {nome: Ativos por 2 anos, condicoes: [], anos: 2}
+  ativos_5_anos: {nome: Ativos por 5 anos, condicoes: [], anos: 5}
+
+notas_comuns:                # o painel mostra estas notas em todo indicador
+  - "Cada ponto do gráfico é um mês; um mês com um marco dentro é dividido em dois pedaços: antes do marco e a partir dele."
+  - "Ficam de fora do numerador e do denominador os alvarás com valor anormal numa coluna que o indicador usa (por exemplo, a data de emissão 1900-01-01 ou um CPF/CNPJ vazio). As notas mostram quantos ficaram de fora no período. Um alvará sem data de emissão conhecida (como os de 1900-01-01) não cai em nenhum mês, e por isso não entra nessa conta; só na permanência (ECO-05) ele entra, entre os emitidos antes do marco."
+  - "SERC: os alvarás que estão na base de alvarás comerciais do SERC (ligados aos da cidade pelo objectid). Curitiba (sem SERC): os demais alvarás da cidade."
+
+indicadores:
+  ECO-01:
+    nome: Novas empresas
+    indicador: Quantidade de alvarás de funcionamento emitidos
+    formula: Soma do número de alvarás de funcionamento emitidos
+    unidade: unidades
+    base_de_dados: Base de alvarás de funcionamento da SMF
+    observacoes_ippuc: null
+    tipo: contagem
+    tabela: alvaras
+    data: dta_emissao_alv_com_corrigido
+    areas: [Curitiba, SERC, Curitiba (sem SERC)]
+    linhas: [alvaras, novas_empresas]
+    numerador: []
+    notas:
+      - &nota_novas_empresas "Novas empresas na área: só o primeiro alvará de cada CPF/CNPJ na área (o de data de emissão mais antiga). Uma empresa que já tinha alvará no resto da cidade e abre um no SERC é nova no SERC, mas não em Curitiba; por isso SERC + Curitiba (sem SERC) pode passar de Curitiba."
+
+  ECO-02:
+    nome: Novas empresas com atividades econômicas estratégicas
+    indicador: Percentual de alvarás de funcionamento emitidos para as atividades econômicas estratégicas
+    formula: Razão entre o número de alvarás de funcionamento emitidos para atividades econômicas estratégicas e o total de alvarás de funcionamento emitidos
+    unidade: "%"
+    base_de_dados: Base de alvarás de funcionamento da SMF
+    observacoes_ippuc: Utilizado os códigos CNAE do Decreto Municipal nº 420 (base correta)
+    tipo: razao
+    tabela: alvaras
+    data: dta_emissao_alv_com_corrigido
+    areas: [Curitiba, SERC, Curitiba (sem SERC)]
+    linhas: [alvaras, novas_empresas]
+    denominador: []
+    numerador: [estrategica]
+    notas:
+      - &nota_estrategica "Atividade estratégica: a atividade principal do alvará está no Decreto 420 (a coluna Decreto 420 Ctba. De volta ao Centro Corrigido da tabela CNAE está preenchida)."
+      - &nota_fora_da_cnae "Alvarás com o código da atividade principal vazio ou fora da tabela CNAE ficam de fora do numerador e do denominador."
+      - &nota_sem_filtro_presencial "Não há filtro de atendimento presencial: conta a atividade principal, exercida ou não no endereço."
+      - *nota_novas_empresas
+
+  ECO-03:
+    nome: Novas empresas em UIPs
+    indicador: Quantidade de alvarás de funcionamento emitidos em UIPs
+    formula: Soma do número de alvarás de funcionamento emitidos em UIPs
+    unidade: unidades
+    base_de_dados: Base de alvarás de funcionamento da SMF
+    observacoes_ippuc: null
+    tipo: contagem
+    tabela: alvaras
+    data: dta_emissao_alv_com_corrigido
+    areas: [SERC]
+    linhas: [alvaras, novas_empresas]
+    numerador: [em_lote_uip]
+    deixar_de_fora: [fora_dos_lotes_serc]
+    notas:
+      - &nota_uip "UIP: o lote do alvará (a indicação fiscal) tem UIP na base Lotes SERC. Só há o SERC: a base Lotes SERC só tem os lotes do SERC."
+      - &nota_sem_lote "Alvarás do SERC sem indicação fiscal, ou com uma que não está na base Lotes SERC, ficam de fora: não se sabe se o lote tem UIP."
+      - *nota_novas_empresas
+
+  ECO-04:
+    nome: Novas empresas com atividades econômicas estratégicas, em UIPs
+    indicador: Alvarás de funcionamento emitidos para atividades econômicas estratégicas em UIPs
+    formula: Razão entre o número de alvarás de funcionamento emitidos para atividades econômicas estratégicas em UIPs, e o total de alvarás de funcionamento para atividades econômicas estratégicas
+    unidade: "%"
+    base_de_dados: Base de alvarás comerciais da SMF/SMU e SEUC
+    observacoes_ippuc: Utilizado os códigos CNAE do Decreto Municipal nº 420 (base correta)
+    tipo: razao
+    tabela: alvaras
+    data: dta_emissao_alv_com_corrigido
+    areas: [SERC]
+    linhas: [alvaras, novas_empresas]
+    denominador: [estrategica]
+    numerador: [em_lote_uip]
+    deixar_de_fora: [fora_dos_lotes_serc]
+    notas: [*nota_estrategica, *nota_uip, *nota_sem_lote, *nota_fora_da_cnae, *nota_sem_filtro_presencial,
+            *nota_novas_empresas]
+
+  ECO-05:
+    nome: Permanência empresarial
+    indicador: Percentual de alvarás emitidos antes da implantação do Programa e que permanecem ativos
+    formula: Razão entre o número de alvarás comerciais emitidos antes da implantação do Programa e que permanecem ativos no período
+    unidade: "%"
+    base_de_dados: Base de alvarás de funcionamento da SMF
+    observacoes_ippuc: null
+    tipo: permanencia
+    tabela: alvaras
+    data: dta_emissao_alv_com_corrigido
+    fechamento: dta_cancelamento_alv_com_corrigido
+    areas: [Curitiba, SERC, Curitiba (sem SERC)]
+    linhas: [abertos_no_marco]
+    denominador: []
+    numerador: []
+    notas:
+      - "Para cada marco: dos alvarás emitidos antes do marco e abertos no dia do marco, a porcentagem que continua aberta no último dia de cada pedaço de mês a partir dele. Num período escolhido, vale o último pedaço."
+      - &nota_aberto "Aberto: alvará ATIVO+ sem data de cancelamento, ou com a data de cancelamento depois do dia em questão. Alvarás NÃO ATIVO sem data de cancelamento ficam de fora: não se sabe quando fecharam."
+
+  ECO-06:
+    nome: Sobrevivência empresarial
+    indicador: Percentual de alváras de funcionamento emitidos antes e após a implantação do Programa e que sobreviveram nos períodos de 2 e 5 anos
+    formula: Razão entre o número de alváras de funcionamento emitidos, que permanecem ativas após 2 e 5 anos e o total de empresas abertas no mesmo período.
+    unidade: "%"
+    base_de_dados: Base de alvarás de funcionamento da SMF
+    observacoes_ippuc: null
+    tipo: sobrevivencia
+    tabela: alvaras
+    data: dta_emissao_alv_com_corrigido
+    fechamento: dta_cancelamento_alv_com_corrigido
+    areas: [Curitiba, SERC, Curitiba (sem SERC)]
+    linhas: [ativos_2_anos, ativos_5_anos]
+    denominador: []
+    numerador: []
+    notas:
+      - "Cada mês reúne os alvarás que completam 2 (ou 5) anos de emitidos nesse mês: 01/2015 tem os emitidos em 01/2013 (2 anos) ou em 01/2010 (5 anos)."
+      - "Sobreviveu: não foi cancelado até o dia em que completou os anos. Um alvará cancelado nesse mesmo dia não sobreviveu."
+      - *nota_aberto
+
+  ECO-07:
+    nome: Empresas turísticas abertas
+    indicador: Percentual de emissão de alvarás relativos a atividades turísticas
+    formula: Razão entre emissão de alvarás de funcionamento relativos às atividades turísticas e o total de emissão de alvarás de funcionamento emitidos
+    unidade: "%"
+    base_de_dados: Base de alvarás comerciais da SMF
+    observacoes_ippuc: Utilizado os códigos CNAE do Decreto Municipal nº 420 (base correta)
+    tipo: razao
+    tabela: alvaras
+    data: dta_emissao_alv_com_corrigido
+    areas: [Curitiba, SERC, Curitiba (sem SERC)]
+    linhas: [alvaras]
+    denominador: []
+    numerador: [turistica]
+    notas:
+      - "Atividade turística: a atividade principal do alvará está no grupo Atividades Turísticas do Decreto 420 (tabela CNAE)."
+      - *nota_fora_da_cnae
+      - *nota_sem_filtro_presencial
+      - "No SERC, a linha sobe em 2024 e 2025: nesses anos, muitas agências de viagens do SERC tiveram alvará sem exercer a atividade no endereço (estabelecimentos de apoio), a maioria num mesmo endereço. Como não há filtro de atendimento presencial, elas contam."
+
+  ECO-08:
+    nome: Novos profissionais autônomos
+    indicador: Quantidade de emissão de alvarás de profissionais autônomos
+    formula: Soma da emissão de novos alvarás de profissionais autônomos
+    unidade: unidade
+    base_de_dados: Base de alvarás comerciais da SMF
+    observacoes_ippuc: null
+    tipo: contagem
+    tabela: alvaras
+    data: dta_emissao_alv_com_corrigido
+    areas: [Curitiba, SERC, Curitiba (sem SERC)]
+    linhas: [autonomo_alvaras, autonomo_novas_empresas, mei_alvaras, mei_novas_empresas]
+    numerador: []
+    notas:
+      - "AUTONOMO e MEI em linhas separadas (o tipo de negócio simplificado do alvará)."
+      - "Novos na área: o primeiro alvará do CPF/CNPJ na área (qualquer que seja o tipo), quando ele é do tipo da linha."

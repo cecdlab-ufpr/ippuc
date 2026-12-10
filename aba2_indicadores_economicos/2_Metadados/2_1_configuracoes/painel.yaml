@@ -1,0 +1,79 @@
+# painel.yaml: as configurações do painel dos indicadores econômicos
+# (3_Scripts/3_3_dashboard/app.py, em Plotly Dash).
+#
+# Como abrir (da pasta do projeto):  py -B 3_Scripts/3_3_dashboard/app.py
+# Depois abra http://127.0.0.1:<porta> no navegador (a porta está abaixo). Para fechar, Ctrl+C no
+# terminal. Depois de rodar o projeto de novo (py -B 3_Scripts/rodar_tudo.py), feche e abra o
+# painel, para ele ler os números novos.
+#
+# DE ONDE O PAINEL TIRA CADA COISA
+#   Os números: o .csv de valores da pasta das tabelas dos indicadores (o caminho, o separador e
+#     o dtype de cada coluna vêm de indicadores.yaml, em "geral"). O painel não calcula nada a
+#     partir das bases: só soma os pedaços de mês do período escolhido.
+#   Os textos e as escolhas de cada indicador: indicadores.yaml (nome, fórmula, tipo, áreas,
+#     linhas, notas, notas_comuns e marcos). Um indicador sem linhas no .csv não aparece.
+#   A aparência: este arquivo e assets/estilo.css (na pasta do painel).
+#
+# NADA PARA O PAINEL
+#   Uma diferença entre o .csv e indicadores.yaml (uma área, linha ou indicador que só um dos
+#   dois tem, um marco que não parte os pedaços do .csv) é impressa no terminal como AVISO, e o
+#   painel abre com o que os dois têm em comum. Quase sempre o .csv é de antes de uma mudança
+#   no .yaml: rode py -B 3_Scripts/rodar_tudo.py. O painel só não abre sem o .csv, ou com a
+#   porta já em uso (um painel aberto antes ainda rodando).
+
+configuracao_dos_indicadores: 2_Metadados/2_1_configuracoes/indicadores.yaml
+  # a partir da pasta do projeto
+
+porta: 8052
+
+titulo: Indicadores econômicos
+subtitulo: "Curitiba de Volta ao Centro · alvarás comerciais emitidos até {fim}"
+  # {fim} vira a última data dos dados (dd/mm/aaaa)
+
+cores_das_areas:
+  # Uma cor por área (os nomes de "areas" em indicadores.yaml). A cor segue a área, sempre a
+  # mesma em todo o painel. Escolhidas para se distinguirem duas a duas, também por quem tem
+  # daltonismo. Uma área sem cor aqui dá aviso e fica cinza (texto_mudo).
+  Curitiba: "#2a78d6"
+  SERC: "#eb6834"
+  Curitiba (sem SERC): "#1baf7a"
+
+area_com_grafico_proprio: SERC
+  # Embaixo do gráfico com todas as áreas, um segundo gráfico só com esta área, na escala dela
+  # (pedido da equipe: numa escala só, a linha do SERC fica baixa e quase reta). Num indicador
+  # que só tem esta área (ECO-03, ECO-04), fica só um gráfico.
+
+meses_ultimos: 12
+  # o atalho "Últimos N meses": do 1º dia do mês N-1 meses antes do último mês dos dados até a
+  # última data dos dados
+
+grafico:
+  meses_com_pontos: 13
+    # num período de até este número de pontos, cada ponto ganha um marcador e um rótulo embaixo
+  meses_rotulo_por_ano: 36
+    # num período de mais que este número de meses, o eixo do tempo mostra todos os anos, um
+    # rótulo por ano; num mais curto, o Plotly escolhe (mês/ano)
+  cores:
+    # As mesmas de assets/estilo.css (--fundo, --texto-2, --texto-mudo, --grade): mude nos dois.
+    fundo: "#fcfcfb"
+    texto: "#52514e"
+    texto_mudo: "#898781"
+    grade: "#e1e0d9"
+    eixo: "#c3c2b7"
+    fundo_do_titulo: "rgba(252, 252, 251, 0.85)"
+      # o fundo do nome do marco, dentro do gráfico: um pouco transparente, para o texto
+      # continuar legível quando a linha passa por trás dele
+  fonte: 'system-ui, -apple-system, "Segoe UI", sans-serif'
+  titulos:
+    todas_as_areas: Todas as áreas, na mesma escala
+    area_com_grafico_proprio: "Só o {area}, na escala própria"
+      # {area} vira o nome de area_com_grafico_proprio
+
+observacoes:
+  # O cartão de observações, à direita: as mudanças mais notáveis de cada área no período.
+  # Para cada mês, compara os janela_meses meses que começam nele com os janela_meses meses
+  # antes dele ("mudança de patamar") e mostra as "quantas" maiores, a pelo menos janela_meses
+  # meses uma da outra. Com menos de 2 x janela_meses meses inteiros no período, mostra a maior
+  # mudança de um mês para o seguinte.
+  janela_meses: 6
+  quantas: 3

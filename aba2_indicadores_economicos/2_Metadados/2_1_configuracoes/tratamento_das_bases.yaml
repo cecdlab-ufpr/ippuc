@@ -1,0 +1,505 @@
+# tratamento_das_bases.yaml: como cada base original vira uma base tratada.
+#
+# O script 3_Scripts/3_1_tratamento_dos_dados/tratar_bases.py só aplica o que está
+# aqui: para mudar o tratamento, mude este arquivo, não o código.
+# Como rodar (da pasta do projeto):  py -B 3_Scripts/3_1_tratamento_dos_dados/tratar_bases.py
+#
+# Cada execução grava, na pasta das bases tratadas:
+#   <Base>_tratado.parquet            a base tratada, com todas as linhas
+#   <Base>_tratado_problemas.parquet  uma linha por problema: linha_arquivo, coluna, motivo, valor
+#   resumo_do_tratamento.json         o resumo da execução
+# Um indicador só usa as linhas sem problema nas colunas que ele usa (decidido em
+# 2026-12-10). Nenhum problema para a execução: o que deu errado é impresso e fica no resumo.
+#
+# O ARQUIVO DE CADA BASE
+#   Cada seção de "bases" tem uma subpasta em 1_1 com o mesmo nome; a execução a cria, se falta.
+#   O arquivo da base é o único .csv ou .xlsx dessa subpasta, com qualquer nome (os temporários do
+#   Excel, ~$..., não contam). Sem nenhum, ou com mais de um, a base não é tratada e o resumo diz
+#   por quê. O nome do arquivo lido fica no resumo.
+#
+# MUDANÇAS COMUNS
+#   Extrato novo: troque o arquivo da subpasta da base em 1_1 pelo novo (tire o antigo).
+#   Uma coluna mudou de nome no extrato: troque o "nome_bruto" da variável.
+#   Base nova: uma seção em "bases"; a subpasta em 1_1 é criada na execução seguinte.
+#
+# CHAVES DE CADA BASE (a seção tem o nome da subpasta em 1_1; a saída é <nome>_tratado.parquet)
+#   planilha                  (.xlsx) a aba a ler; só é preciso se o arquivo tiver mais de uma
+#   separador                 (.csv) o separador de colunas; o .csv é lido todo como texto,
+#                             e só um campo vazio é vazio
+#   tirar_espacos_nas_pontas  true: tira os espaços do começo e do fim de todo texto; um texto
+#                             só de espaços vira vazio
+#   mesmas_variaveis_de       usa as variáveis de outra base (as mesmas colunas)
+#   variaveis                 a lista das variáveis, na ordem da base tratada
+#
+# CHAVES DE CADA VARIÁVEL
+#   nome_bruto      o nome da coluna no arquivo original (null: a coluna é criada por uma mudança)
+#   dtype_bruto     o dtype da coluna logo depois da leitura; se mudar, o resumo avisa
+#   nome, dtype     o nome e o dtype na base tratada. dtypes: string (texto), category (texto
+#                   com poucos valores que se repetem), Int64 (número inteiro; aceita vazio),
+#                   float64 (número com casas decimais), boolean (True/False), datetime64[us] (data)
+#   formatos_de_data  (datetime64[us]) os formatos do texto, tentados na ordem; as datas reais
+#                   do Excel ficam como estão. %d dia, %m mês, %Y ano com 4 dígitos
+#   verdadeiro, falso, vazio_e_falso  (boolean) os textos que viram True e False;
+#                   vazio_e_falso: true faz o vazio virar False
+#   mudancas        mudanças no valor, feitas no texto, na ordem, antes do dtype:
+#                     completar_zeros: N                        zeros à esquerda até N dígitos
+#                     completar_zeros_conforme: {coluna, tamanhos}  N conforme o valor de outra coluna
+#                     remover_texto: T                          apaga o texto T
+#                     separar_tipo_logradouro: {coluna_nova, tipos}  "RUA XV" vira "RUA" + "XV"
+#   sensivel        true: o valor nunca é impresso nem gravado na tabela de problemas
+#   vazio_permitido true ou false (sem a chave: false, um vazio é problema)
+#   vazio_permitido_se  {coluna, valores}: o vazio só é aceito nas linhas em que a outra
+#                   coluna tem um desses valores
+#   esperado        o que um valor preenchido deve ser:
+#                     valores: [...]                 um destes valores
+#                     formato: '...'                 uma expressão regular que o texto inteiro segue
+#                                                    (\d = um dígito, {8} = 8 vezes, | = ou)
+#                     intervalo: {minimo, maximo}    "hoje" e "ano_atual" = o dia da execução
+#                     na_tabela: {tabela, coluna}    estar numa coluna de tabelas_de_referencia
+#                     unico: true                    não se repetir
+#                     preenchimento: [...]           NÃO ser um destes valores, que querem dizer
+#                                                    "desconhecido" (ex.: a data 1900-01-01)
+#                     nao_antes_de: coluna           NÃO vir antes do valor de outra coluna da
+#                                                    mesma linha (ex.: o cancelamento e a emissão)
+#
+# MOTIVOS NA TABELA DE PROBLEMAS
+#   vazio, nao_convertido (o valor não virou o dtype ou a mudança não deu certo),
+#   fora_da_lista, fora_do_formato, fora_do_intervalo, fora_da_tabela, repetido,
+#   preenchimento, antes_da_outra_data.
+#
+# De onde vêm as escolhas: os nomes, os dtypes e as mudanças foram decididos variável por
+# variável entre 2026-10-25 e 2026-11-08; as listas e os intervalos foram medidos nos
+# extratos atuais (2026-12-10).
+
+geral:                          # pastas e arquivos: a partir da pasta do projeto
+  pasta_bases_originais: 1_Dados/1_1_bases_originais
+  pasta_bases_tratadas: 1_Dados/1_2_bases_tratadas
+  sufixo_base_tratada: _tratado
+  sufixo_problemas: _problemas
+  arquivo_resumo: resumo_do_tratamento.json
+  coluna_linha: linha_arquivo   # 1ª coluna de toda base tratada: a linha no arquivo original
+                                # (a linha 1 é o cabeçalho). Liga a base à tabela de problemas
+
+tabelas_de_referencia:          # lidas como texto, para conferir valores (esperado: na_tabela)
+  CNAE:
+    arquivo: 2_Metadados/2_0_documentos_ippuc/CNAE_Detalhado_Completo_semvazio.csv
+    separador: ","
+
+# Listas usadas em mais de uma variável: escritas uma vez (&nome) e repetidas com *nome.
+listas:
+  bairros: &bairros [ABRANCHES, AHÚ, ALTO BOQUEIRÃO, ALTO DA GLÓRIA, ALTO DA RUA XV, ATUBA,
+    AUGUSTA, BACACHERI, BAIRRO ALTO, BARREIRINHA, BATEL, BIGORRILHO, BOA VISTA, BOM RETIRO,
+    BOQUEIRÃO, BUTIATUVINHA, CABRAL, CACHOEIRA, CAJURU, CAMPINA DO SIQUEIRA, CAMPO COMPRIDO,
+    CAMPO DE SANTANA, CAPÃO DA IMBUIA, CAPÃO RASO, CASCATINHA, CAXIMBA, CENTRO, CENTRO CÍVICO,
+    CIDADE INDUSTRIAL, CRISTO REI, FANNY, FAZENDINHA, GANCHINHO, GUABIROTUBA, GUAÍRA, HAUER,
+    HUGO LANGE, JARDIM BOTÂNICO, JARDIM DAS AMÉRICAS, JARDIM SOCIAL, JUVEVÊ, LAMENHA PEQUENA,
+    LINDÓIA, MERCÊS, MOSSUNGUÊ, NOVO MUNDO, ORLEANS, PAROLIN, PILARZINHO, PINHEIRINHO, PORTÃO,
+    PRADO VELHO, REBOUÇAS, RIVIERA, SANTA CÂNDIDA, SANTA FELICIDADE, SANTA QUITÉRIA, SANTO INÁCIO,
+    SEMINÁRIO, SÃO BRAZ, SÃO FRANCISCO, SÃO JOÃO, SÃO LOURENÇO, SÃO MIGUEL, SÍTIO CERCADO, TABOÃO,
+    TARUMÃ, TATUQUARA, TINGUI, UBERABA, UMBARÁ, VILA IZABEL, VISTA ALEGRE, XAXIM, ÁGUA VERDE]
+  subsetores: &subsetores [SBE, SHBE, ST01, ST02, ST03, ST04]
+  usos: &usos [Comércio e serviço, Habitação coletiva, Habitação em série, Habitação institucional,
+    Habitação transitória, Habitação unifamiliar, Outros, Residencial institucional, Uso misto]
+  finalidades: &finalidades [CONSTRUÇÃO, RESTAURO]
+  tipos_logradouro: &tipos_logradouro [ACESSO DE PEDESTRE, ALAMEDA, AVENIDA, EIXO DE ANIMAÇÃO,
+    ESTRADA, JARDIM, JARDINETE, LARGO, NÚCLEO AMBIENTAL, PRAÇA, RIO, RODOVIA, RUA, TERMINAL,
+    TRAVESSA, VIADUTO]
+
+bases:
+
+  CVCOs_Curitiba:
+    tirar_espacos_nas_pontas: true
+    variaveis:
+      - {nome_bruto: Indicação Fiscal, dtype_bruto: int64, nome: indicacao_fiscal, dtype: string,
+         mudancas: [completar_zeros: 8], esperado: {formato: '^\d{8}$'}}
+      - {nome_bruto: Ano, dtype_bruto: int64, nome: ano_cvco, dtype: Int64,
+         esperado: {intervalo: {minimo: 1900, maximo: ano_atual}}}
+      - {nome_bruto: Criação, dtype_bruto: object, nome: dta_alv_ct, dtype: "datetime64[us]",
+         formatos_de_data: ["%d/%m/%Y"], esperado: {intervalo: {minimo: "1900-01-01", maximo: hoje}}}
+      - {nome_bruto: Vistoria, dtype_bruto: object, nome: dta_vistoria, dtype: "datetime64[us]",
+         formatos_de_data: ["%d/%m/%Y"], esperado: {intervalo: {minimo: "1900-01-01", maximo: hoje}}}
+      - {nome_bruto: Dias, dtype_bruto: int64, nome: dias_transcorridos, dtype: Int64,
+         esperado: {intervalo: {minimo: 0}}}
+      - {nome_bruto: Anos, dtype_bruto: float64, nome: anos_transcorridos, dtype: float64,
+         esperado: {intervalo: {minimo: 0}}}
+      - {nome_bruto: Logradouro, dtype_bruto: str, nome: logradouro, dtype: string}
+      - {nome_bruto: Número, dtype_bruto: int64, nome: numero_lote, dtype: string}
+      - {nome_bruto: Bairro, dtype_bruto: str, nome: bairro_lote, dtype: category,
+         esperado: {valores: *bairros}}
+      - {nome_bruto: Grupo Zoneamento, dtype_bruto: str, nome: grupo_zoneamento_lote, dtype: category}
+      - {nome_bruto: Serc, dtype_bruto: str, nome: subsetor_serc, dtype: category,
+         vazio_permitido: true, esperado: {valores: *subsetores}}     # vazio = fora do SERC
+      - {nome_bruto: UIP, dtype_bruto: str, nome: uip, dtype: boolean,
+         verdadeiro: [UIP], vazio_e_falso: true}
+      - {nome_bruto: Pavimentos, dtype_bruto: float64, nome: qtd_pavimentos, dtype: Int64,
+         esperado: {intervalo: {minimo: 0}}}
+      - {nome_bruto: Unidades residenciais, dtype_bruto: float64, nome: qtd_un_res, dtype: Int64,
+         esperado: {intervalo: {minimo: 0}}}
+      - {nome_bruto: Unidades não residenciais, dtype_bruto: float64, nome: qtd_un_nao_res, dtype: Int64,
+         esperado: {intervalo: {minimo: 0}}}
+      - {nome_bruto: Alvará, dtype_bruto: int64, nome: num_alv, dtype: string,
+         esperado: {formato: '^\d+$'}}
+      - {nome_bruto: CVCO, dtype_bruto: float64, nome: num_cvco, dtype: string,
+         esperado: {formato: '^\d+$'}}
+      - {nome_bruto: Uso - Volta ao Centro, dtype_bruto: str, nome: uso_volta_ao_centro, dtype: category,
+         esperado: {valores: *usos}}
+      - {nome_bruto: Finalidade, dtype_bruto: str, nome: finalidade_alv, dtype: category,
+         esperado: {valores: *finalidades}}
+      - {nome_bruto: Requisitos de exclusão (Serc), dtype_bruto: str, nome: requisitos_de_excl_serc,
+         dtype: string, vazio_permitido: true}                         # só preenchido no SERC
+      - {nome_bruto: Área construída, dtype_bruto: float64, nome: area_const_total_lote, dtype: float64,
+         esperado: {intervalo: {minimo: 0}}}
+      - {nome_bruto: Área Liberada, dtype_bruto: float64, nome: area_lib_alv, dtype: float64,
+         esperado: {intervalo: {minimo: 0}}}
+      - {nome_bruto: Área média do apartamento, dtype_bruto: float64, nome: area_media_apto,
+         dtype: float64, vazio_permitido: true, esperado: {intervalo: {minimo: 0}}}  # só habitação coletiva
+      - {nome_bruto: Referência, dtype_bruto: str, nome: referencia, dtype: string,
+         vazio_permitido: true}                                       # só alguns lotes do SERC
+
+  Alvaras_Construcao_Curitiba:
+    tirar_espacos_nas_pontas: true
+    variaveis:
+      - {nome_bruto: Indicação Fiscal, dtype_bruto: int64, nome: indicacao_fiscal, dtype: string,
+         mudancas: [completar_zeros: 8], esperado: {formato: '^\d{8}$'}}
+      - {nome_bruto: Ano, dtype_bruto: int64, nome: ano_alv_ct, dtype: Int64,
+         esperado: {intervalo: {minimo: 1900, maximo: ano_atual}}}
+      - {nome_bruto: Logradouro, dtype_bruto: str, nome: logradouro, dtype: string}
+      - {nome_bruto: Número, dtype_bruto: int64, nome: numero_lote, dtype: string}
+      - {nome_bruto: Bairro, dtype_bruto: str, nome: bairro_lote, dtype: category,
+         esperado: {valores: *bairros}}
+      - {nome_bruto: Grupo Zoneamento, dtype_bruto: str, nome: grupo_zoneamento_lote, dtype: category}
+      - {nome_bruto: SERC, dtype_bruto: str, nome: subsetor_serc, dtype: category,
+         vazio_permitido: true, esperado: {valores: *subsetores}}     # vazio = fora do SERC
+      - {nome_bruto: UIP, dtype_bruto: str, nome: uip, dtype: boolean,
+         verdadeiro: [UIP], vazio_e_falso: true}
+      - {nome_bruto: Pavimentos, dtype_bruto: float64, nome: qtd_pavimentos, dtype: Int64,
+         esperado: {intervalo: {minimo: 0}}}
+      - {nome_bruto: Unidades residenciais, dtype_bruto: float64, nome: qtd_un_res, dtype: Int64,
+         esperado: {intervalo: {minimo: 0}}}
+      - {nome_bruto: Unidades não residenciais, dtype_bruto: float64, nome: qtd_un_nao_res, dtype: Int64,
+         esperado: {intervalo: {minimo: 0}}}
+      - {nome_bruto: Alvará, dtype_bruto: int64, nome: num_alv, dtype: string,
+         esperado: {formato: '^\d+$'}}
+      - {nome_bruto: Uso - Volta ao Centro, dtype_bruto: str, nome: uso_volta_ao_centro, dtype: category,
+         esperado: {valores: *usos}}
+      - {nome_bruto: Finalidade, dtype_bruto: str, nome: finalidade_alv, dtype: category,
+         esperado: {valores: *finalidades}}
+      - {nome_bruto: Área construída, dtype_bruto: float64, nome: area_const_total_lote, dtype: float64,
+         esperado: {intervalo: {minimo: 0}}}
+      - {nome_bruto: Área Liberada, dtype_bruto: float64, nome: area_lib_alv, dtype: float64,
+         esperado: {intervalo: {minimo: 0}}}
+      - {nome_bruto: Área média do apartamento, dtype_bruto: float64, nome: area_media_apto,
+         dtype: float64, vazio_permitido: true, esperado: {intervalo: {minimo: 0}}}  # só habitação coletiva
+
+  Alvaras_Comerciais_Curitiba:
+    separador: ";"
+    tirar_espacos_nas_pontas: true
+    variaveis:
+      - {nome_bruto: "Unnamed: 0", dtype_bruto: str, nome: fid, dtype: string,
+         esperado: {formato: '^\d+$'}}            # a 1ª coluna não tem nome no arquivo
+      - {nome_bruto: OBJECTID, dtype_bruto: str, nome: objectid, dtype: string,
+         esperado: {formato: '^\d+$', unico: true}}
+      - {nome_bruto: des_situacao_ac, dtype_bruto: str, nome: situacao_alv_com, dtype: category,
+         esperado: {valores: [Ativo, Baixado, Baixado-RF, Cassado, Decretada Falência,
+           Em Regularização/Ativo, Em Regularização/Suspenso, Inapto, Nulo,
+           Pendente de Renovação/Ativo, Pendente de Renovação/Inapto,
+           Pendente de Renovação/Suspenso, Suspenso]}}
+      - {nome_bruto: num_emissao_ac, dtype_bruto: str, nome: num_alv_com, dtype: string,
+         esperado: {formato: '^\d+$'}}
+      - {nome_bruto: ind_tipo_negocio, dtype_bruto: str, nome: ind_tipo_negocio, dtype: category,
+         esperado: {valores: [IVS, MEI, PF, PJ]}}
+      - {nome_bruto: num_cpf_cnpj, dtype_bruto: str, nome: num_cpf_cnpj, dtype: string, sensivel: true,
+         mudancas: [completar_zeros_conforme: {coluna: ind_tipo_negocio,
+                                               tamanhos: {PF: 11, PJ: 14, MEI: 14, IVS: 14}}],
+         esperado: {formato: '^(\d{11}|\d{14})$'}}  # o arquivo perdeu os zeros à esquerda
+      - {nome_bruto: nme_fantasia, dtype_bruto: str, nome: nme_fantasia, dtype: string,
+         vazio_permitido: true}                    # texto livre
+      - {nome_bruto: num_indicacao_fiscal, dtype_bruto: str, nome: indicacao_fiscal, dtype: string,
+         mudancas: [completar_zeros: 8], esperado: {formato: '^\d{8}$'}}
+      - {nome_bruto: des_tip_logradouro, dtype_bruto: str, nome: tipo_logradouro, dtype: category,
+         esperado: {valores: *tipos_logradouro}}
+      - {nome_bruto: nme_logradouro, dtype_bruto: str, nome: logradouro, dtype: string}
+      - {nome_bruto: num_endereco, dtype_bruto: str, nome: numero_lote, dtype: string}  # há valores com vírgula ("1,115"); ficam como estão
+      - {nome_bruto: cod_ativ_principal_rev, dtype_bruto: str, nome: cod_ativ_principal_rev,
+         dtype: string, esperado: {na_tabela: {tabela: CNAE, coluna: Código Atividade Revisado}}}  # um código fora da tabela CNAE é valor anormal
+      - {nome_bruto: num_activities, dtype_bruto: str, nome: num_activities, dtype: Int64,
+         esperado: {intervalo: {minimo: 1}}}
+      - {nome_bruto: cod_ativ_rev_list, dtype_bruto: str, nome: cod_ativ_rev_list, dtype: string}
+      - {nome_bruto: cod_ativ_rev_local_list, dtype_bruto: str, nome: cod_ativ_rev_local_list,
+         dtype: string, vazio_permitido_se: {coluna: exerce_alguma_atividade_local, valores: [false]}}
+      - {nome_bruto: exerce_alguma_atividade_local, dtype_bruto: str,
+         nome: exerce_alguma_atividade_local, dtype: boolean, verdadeiro: ["True"], falso: ["False"]}
+      - {nome_bruto: situacao_ac_simplificada, dtype_bruto: str, nome: situacao_alv_com_simpl,
+         dtype: category, esperado: {valores: [ATIVO+, NÃO ATIVO]}}
+      - {nome_bruto: tipo_negocio_simplificado, dtype_bruto: str, nome: tipo_negocio_simplificado,
+         dtype: category, esperado: {valores: [AUTONOMO, EMPRESA, MEI]}}
+      - {nome_bruto: ano_emissao_ac, dtype_bruto: str, nome: ano_alv_com, dtype: Int64,
+         esperado: {intervalo: {minimo: 1900, maximo: ano_atual}}}
+      - {nome_bruto: ano_fechamento_ac, dtype_bruto: str, nome: ano_fechamento_alv_com, dtype: Int64,
+         vazio_permitido_se: {coluna: situacao_alv_com_simpl, valores: [ATIVO+]},  # vazio = ainda aberto
+         esperado: {intervalo: {minimo: 1900, maximo: ano_atual}}}
+      - {nome_bruto: latitude, dtype_bruto: str, nome: coord_lat, dtype: float64,
+         esperado: {intervalo: {minimo: -25.65, maximo: -25.34}}}   # Curitiba, medido e arredondado para fora
+      - {nome_bruto: longitude, dtype_bruto: str, nome: coord_lon, dtype: float64,
+         esperado: {intervalo: {minimo: -49.40, maximo: -49.18}}}
+      - {nome_bruto: tipo, dtype_bruto: str, nome: tipo_estabelecimento, dtype: category,
+         esperado: {valores: [apoio, local, remoto]}}
+      - {nome_bruto: dta_emissao_ac_corrigido, dtype_bruto: str, nome: dta_emissao_alv_com_corrigido,
+         dtype: "datetime64[us]", formatos_de_data: ["%Y-%m-%d"],
+         esperado: {intervalo: {minimo: "1900-01-01", maximo: hoje},
+                    preenchimento: ["1900-01-01"]}}   # valor anormal (decidido em 2026-12-10)
+      - {nome_bruto: dta_cancelamento_ac_corrigido, dtype_bruto: str,
+         nome: dta_cancelamento_alv_com_corrigido, dtype: "datetime64[us]", formatos_de_data: ["%Y-%m-%d"],
+         vazio_permitido_se: {coluna: situacao_alv_com_simpl, valores: [ATIVO+]},  # vazio = ainda aberto
+         esperado: {intervalo: {minimo: "1900-01-01", maximo: hoje},
+                    nao_antes_de: dta_emissao_alv_com_corrigido}}
+
+  Alvaras_Comerciais_SERC:
+    separador: ";"
+    tirar_espacos_nas_pontas: true
+    mesmas_variaveis_de: Alvaras_Comerciais_Curitiba   # o arquivo do SERC tem as mesmas 25 colunas
+
+  Lotes_SERC:
+    tirar_espacos_nas_pontas: true
+    variaveis:
+      - {nome_bruto: IF, dtype_bruto: int64, nome: indicacao_fiscal, dtype: string,
+         mudancas: [completar_zeros: 8], esperado: {formato: '^\d{8}$', unico: true}}
+      - {nome_bruto: Coord X, dtype_bruto: float64, nome: coord_x, dtype: float64,
+         esperado: {intervalo: {minimo: 672000, maximo: 676000}}}   # metros; medido e arredondado para fora
+      - {nome_bruto: Coord Y, dtype_bruto: float64, nome: coord_y, dtype: float64,
+         esperado: {intervalo: {minimo: 7185000, maximo: 7188000}}}
+      - {nome_bruto: null, nome: tipo_logradouro, dtype: category,   # criada ao separar Logradouro
+         esperado: {valores: *tipos_logradouro}}
+      - {nome_bruto: Logradouro, dtype_bruto: str, nome: logradouro, dtype: string,
+         mudancas: [separar_tipo_logradouro: {coluna_nova: tipo_logradouro, tipos: *tipos_logradouro}]}
+      - {nome_bruto: Número, dtype_bruto: float64, nome: numero_lote, dtype: string}
+      - {nome_bruto: Bairro, dtype_bruto: str, nome: bairro_lote, dtype: category,
+         esperado: {valores: *bairros}}
+      - {nome_bruto: Zoneamento, dtype_bruto: str, nome: zoneamento_lote, dtype: category,
+         esperado: {valores: [EIXO ESTRUTURAL, SETOR DESPORTIVO E DE ESTÁDIOS, UNIDADE DE CONSERVAÇÃO,
+           ZONA CENTRAL, ZONA CENTRO CÍVICO, ZONA DE USO MISTO, ZONA HISTÓRICA, ZONA RESIDENCIAL 3,
+           ZONA RESIDENCIAL 4, ZONA SALDANHA MARINHO, ZONA SÃO FRANCISCO]}}
+      - {nome_bruto: Zoneamento sigla, dtype_bruto: str, nome: sigla_zoneamento_lote, dtype: category,
+         esperado: {valores: [EE-4, SEDE, UC, ZC, ZCC, ZFR, ZH, ZR3, ZR4, ZSM, ZUM]}}
+      - {nome_bruto: Zoneamento complemento, dtype_bruto: str, nome: complemento_zoneamento_lote,
+         dtype: category}
+      - {nome_bruto: Subsetor, dtype_bruto: str, nome: nome_subsetor_serc, dtype: category,
+         esperado: {valores: [Setor Histórico de Baixa Emissão, Setor Rodoferroviária,
+           Setor de Baixa Emissão, Setor de Transição 01, Setor de Transição 02,
+           Setor de Transição 03, Setor de Transição 04]}}
+      - {nome_bruto: Subsetor sigla, dtype_bruto: str, nome: subsetor_serc, dtype: category,
+         mudancas: [remover_texto: "-"],           # ST-01 vira ST01, como nas outras bases
+         esperado: {valores: [SBE, SHBE, SRF, ST01, ST02, ST03, ST04]}}
+      - {nome_bruto: UIP, dtype_bruto: str, nome: uip, dtype: boolean,
+         verdadeiro: [UIP], vazio_e_falso: true}
+      - {nome_bruto: Alvará, dtype_bruto: float64, nome: ano_alv_lote, dtype: Int64,
+         vazio_permitido: true,                    # vazio = o lote não teve alvará no período
+         esperado: {intervalo: {minimo: 1900, maximo: ano_atual}}}
+      - {nome_bruto: CVCO, dtype_bruto: float64, nome: ano_cvco_lote, dtype: Int64,
+         vazio_permitido: true,                    # vazio = o lote não teve CVCO no período
+         esperado: {intervalo: {minimo: 1900, maximo: ano_atual}}}
+
+# O que cada variável é, pelo nome na base tratada. Uma variável com o mesmo nome em
+# bases diferentes é a mesma variável. Fonte entre parênteses no fim.
+descricoes:
+  indicacao_fiscal: >-
+    Indicação Fiscal do lote: código de 8 dígitos que a prefeitura dá a cada lote, usado para
+    achá-lo no mapa cadastral. É a chave que liga as bases; Lotes SERC tem as coordenadas de cada
+    código (o centroide do lote). Nos alvarás comerciais é o código do imóvel onde fica o negócio,
+    e alguns alvarás não têm. (dicionário do IPPUC)
+  ano_cvco: >-
+    Ano da vistoria que resultou no CVCO, ou seja, o ano em que a edificação foi liberada para uso.
+    Em algumas linhas o sentido não está claro (a verificar). É a mesma coisa, na mesma escala, que
+    ano_cvco_lote de Lotes SERC. (dicionário do IPPUC; informação de 2026-11-08)
+  dta_alv_ct: >-
+    Data de emissão do alvará de construção (coluna Criação). É a mesma coisa que ano_alv_ct dos
+    alvarás de construção, em outra escala (data completa e ano). No arquivo original, a coluna
+    mistura datas em texto e datas reais do Excel. (dicionário do IPPUC)
+  dta_vistoria: >-
+    Data da vistoria que resultou no CVCO. Como Criação, a coluna original mistura datas em texto e
+    datas reais do Excel. (dicionário do IPPUC)
+  dias_transcorridos: >-
+    Dias entre a obtenção do alvará e a liberação da edificação para uso; igual a
+    dta_vistoria − dta_alv_ct. (dicionário do IPPUC)
+  anos_transcorridos: >-
+    O mesmo intervalo em anos (dias_transcorridos / 365). (dicionário do IPPUC)
+  logradouro: >-
+    Nome da rua do lote (nos alvarás comerciais, a rua do endereço do negócio), sem o tipo (RUA,
+    AVENIDA…). Em Lotes SERC o tipo é separado em tipo_logradouro, para o nome ficar no formato das
+    outras bases; alguns nomes de Lotes SERC não são escritos exatamente como no CVCO e nos alvarás
+    de construção. (dicionário do IPPUC)
+  numero_lote: >-
+    Numeração predial do lote ou do endereço. Fica como texto porque é um rótulo, não uma
+    quantidade; alguns valores dos alvarás comerciais têm vírgula (por exemplo "1,115") e ficam
+    como estão. (dicionário do IPPUC)
+  bairro_lote: >-
+    Nome do bairro do lote. Lotes SERC só tem os bairros dentro do SERC. (dicionário do IPPUC)
+  grupo_zoneamento_lote: >-
+    Grupo de zoneamento do lote (por exemplo, uma zona residencial ou um setor especial).
+    Relacionado com zoneamento_lote, sigla_zoneamento_lote e complemento_zoneamento_lote de Lotes
+    SERC, mas não é a mesma coisa; a relação ainda está a verificar. (dicionário do IPPUC)
+  subsetor_serc: >-
+    Subsetor do SERC em que está o lote: ST01 a ST04, SBE, SHBE, e também SRF em Lotes SERC. O SERC
+    é a área central do programa; pela lei, tem 7 setores (LC 150, art. 4º). Vazio = o lote está
+    fora do SERC: um vazio com sentido, não um dado faltando. Lotes SERC escreve os códigos com
+    hífen (ST-01), que é tirado para ficarem iguais. (dicionário do IPPUC)
+  uip: >-
+    Se o lote tem edificação inventariada como Unidade de Interesse de Preservação (UIP):
+    edificações de patrimônio, objeto de políticas de preservação, com regras próprias no programa.
+    No arquivo original o campo diz "UIP" quando há e fica vazio quando não há; vira True/False,
+    com vazio = False. (dicionário do IPPUC)
+  qtd_pavimentos: >-
+    Quantidade de pavimentos da edificação licenciada pelo alvará. (dicionário do IPPUC)
+  qtd_un_res: >-
+    Quantidade de unidades residenciais (apartamentos etc.): nos alvarás de construção, as do
+    projeto licenciado; no CVCO, as da edificação vistoriada e certificada. 0 é um valor real, então
+    os vazios não viram 0. (dicionário do IPPUC)
+  qtd_un_nao_res: >-
+    Quantidade de unidades não residenciais (salas, lojas, escritórios…), com a mesma diferença
+    entre os alvarás de construção (projeto licenciado) e o CVCO (edificação certificada).
+    (dicionário do IPPUC)
+  num_alv: >-
+    Número do alvará de construção, emitido pela Secretaria Municipal do Urbanismo (SMU). Liga um
+    CVCO ao seu alvará. Não é o mesmo que num_alv_com, dos alvarás comerciais. (dicionário do IPPUC)
+  num_cvco: >-
+    Número do CVCO (Certificado de Vistoria de Conclusão de Obra, que atesta que a obra foi feita
+    como aprovada), emitido pela SMU. (dicionário do IPPUC)
+  uso_volta_ao_centro: >-
+    Uso do imóvel, agrupado para o monitoramento do programa a partir de uma lista muito maior da
+    base pública da SMU (por exemplo habitação unifamiliar, habitação coletiva, comércio e serviço,
+    uso misto). Os alvarás de construção têm um grupo a mais que o CVCO, "Residencial
+    institucional". (dicionário do IPPUC)
+  finalidade_alv: >-
+    Finalidade do alvará. Só entraram nessas bases os alvarás de CONSTRUÇÃO e de RESTAURO.
+    (dicionário do IPPUC)
+  requisitos_de_excl_serc: >-
+    Resultado de uma análise, lote a lote, dos CVCOs dentro do SERC, que marca os que vieram da
+    regularização de uma edificação que já existia (e por isso não são construção nova no período).
+    Só preenchido dentro do SERC: eram imóveis demais para fazer no resto da cidade.
+    (dicionário do IPPUC)
+  area_const_total_lote: >-
+    Área construída total no lote, em m². É o total do lote, então se repete quando o lote tem mais
+    de um alvará. (dicionário do IPPUC)
+  area_lib_alv: >-
+    Área construída objeto deste alvará, em m². Igual a area_const_total_lote quando o projeto é toda
+    a área construída do lote (por exemplo, prédio novo em terreno vazio, a maioria dos casos);
+    menor quando a edificação nova vai para um lote que já tem outra. Importante nos alvarás de
+    restauro, em que uma UIP restaurada e uma edificação nova podem dividir o lote.
+    (dicionário do IPPUC)
+  area_media_apto: >-
+    Área total de habitação coletiva ÷ número de unidades residenciais, em m². Dá só uma ordem de
+    grandeza, não o tamanho real dos apartamentos, porque os tipos de unidade e as áreas comuns
+    variam. Só preenchida para habitação coletiva. (dicionário do IPPUC)
+  referencia: >-
+    Nomes de edificações ou equipamentos que receberam CVCO dentro do SERC, quando há; subproduto da
+    análise de requisitos_de_excl_serc. (dicionário do IPPUC)
+  ano_alv_ct: >-
+    Ano de emissão do alvará de construção. É a mesma coisa que dta_alv_ct do CVCO, em ano, e que
+    ano_alv_lote de Lotes SERC. Não é o mesmo que ano_alv_com, dos alvarás comerciais.
+    (dicionário do IPPUC; informação de 2026-11-08)
+  fid: >-
+    Contador de linhas que vem da exportação do sistema de mapas (QGIS). No arquivo da cidade é
+    sempre objectid − 1; no arquivo do SERC recomeça em 0, então não identifica um alvará entre os
+    dois arquivos. (dicionário do IPPUC)
+  objectid: >-
+    Identificador do registro na base geográfica (ArcGIS). Não se repete, e um alvará do arquivo do
+    SERC tem o mesmo objectid que no arquivo da cidade (com os mesmos valores nas outras colunas),
+    então liga os dois arquivos. (dicionário do IPPUC)
+  situacao_alv_com: >-
+    Situação detalhada do alvará comercial (por exemplo Ativo, Baixado, Cassado, Suspenso). Regras
+    de processamento e o vínculo com a Receita Federal podem tê-la ajustado. A maioria dos alvarás
+    NÃO ATIVO sem data de cancelamento está suspensa, não fechada. (dicionário do IPPUC)
+  num_alv_com: >-
+    Número sequencial de uma emissão do alvará comercial (de funcionamento). Não é o mesmo que
+    num_alv, do alvará de construção. "0" aparece em muitas linhas como preenchimento, então não
+    identifica um alvará sozinho. (dicionário do IPPUC)
+  ind_tipo_negocio: >-
+    Tipo de negócio ou de cadastro: PJ (empresa), PF (pessoa: autônomo), MEI (microempreendedor
+    individual) ou IVS (o dicionário não diz o que é; a confirmar). (dicionário do IPPUC)
+  num_cpf_cnpj: >-
+    CPF (pessoa, 11 dígitos) ou CNPJ (empresa, 14 dígitos) do responsável, usado para ligar com a
+    Receita Federal. O arquivo perdeu os zeros à esquerda; eles são repostos conforme o tipo de
+    negócio (PF: 11 dígitos; PJ, MEI e IVS: 14). Algumas linhas de empresa têm só 11 dígitos, talvez
+    o CPF de uma pessoa num cadastro de empresa (a confirmar). Dado pessoal: nunca é impresso.
+    (dicionário do IPPUC)
+  nme_fantasia: >-
+    Nome fantasia do negócio. (dicionário do IPPUC)
+  tipo_logradouro: >-
+    Tipo da rua (RUA, AVENIDA, ALAMEDA…). Nos alvarás comerciais é uma coluna própria; em Lotes SERC
+    é separado do nome da rua. (dicionário do IPPUC)
+  cod_ativ_principal_rev: >-
+    Código da atividade principal do negócio (CNAE revisado), quase sempre uma letra + 7 dígitos, o
+    formato da coluna "Código Atividade Revisado" da tabela CNAE. Alguns códigos não estão na
+    tabela, quase todos de 7 dígitos sem letra, de autônomos: talvez códigos de ocupação (CBO), a
+    confirmar. Só a atividade principal conta para os usos estratégicos do programa (Decreto 420,
+    art. 8º). (dicionário do IPPUC)
+  num_activities: >-
+    Quantas atividades o alvará tem, depois de juntar e agregar. (dicionário do IPPUC)
+  cod_ativ_rev_list: >-
+    Lista de todos os códigos de atividade revisados do alvará, separados por ";".
+    (dicionário do IPPUC)
+  cod_ativ_rev_local_list: >-
+    A parte dessa lista exercida no endereço, separada por ";". (dicionário do IPPUC)
+  exerce_alguma_atividade_local: >-
+    True se pelo menos uma das atividades do alvará é exercida no endereço. (dicionário do IPPUC)
+  situacao_alv_com_simpl: >-
+    Situação simplificada em ATIVO+ (que pode incluir mais do que "Ativo") ou NÃO ATIVO; derivada de
+    situacao_alv_com. (dicionário do IPPUC)
+  tipo_negocio_simplificado: >-
+    Tipo de negócio simplificado em EMPRESA, AUTONOMO ou MEI; derivado de ind_tipo_negocio (PF vira
+    AUTONOMO, IVS vira EMPRESA). (dicionário do IPPUC)
+  ano_alv_com: >-
+    Ano de emissão do alvará comercial, tirado da data de emissão. Não é o mesmo que ano_alv_ct, do
+    alvará de construção. (dicionário do IPPUC)
+  ano_fechamento_alv_com: >-
+    Ano em que o alvará comercial foi fechado ou cancelado; tirado primeiro da data de
+    cancelamento. Algumas linhas têm o ano mas não a data. (dicionário do IPPUC)
+  coord_lat: >-
+    Latitude do negócio, em graus, preenchida de várias fontes por ordem de prioridade (a Indicação
+    Fiscal do lote atual, a do lote histórico, geocodificação, Google, IPEA). É a mesma coisa
+    (localização) que coord_y de Lotes SERC, em outra escala e sistema de coordenadas: não dá para
+    comparar sem converter. (dicionário do IPPUC)
+  coord_lon: >-
+    Longitude do negócio, em graus, das mesmas fontes. Faz par com coord_x de Lotes SERC, com a
+    mesma ressalva. (dicionário do IPPUC)
+  tipo_estabelecimento: >-
+    Classificação final do estabelecimento, local / apoio / remoto, consolidada por regras com
+    prioridade local > apoio > remoto. O dicionário não diz o que cada classe significa
+    (a confirmar). (dicionário do IPPUC)
+  dta_emissao_alv_com_corrigido: >-
+    Data de emissão do alvará comercial. Alguns alvarás têm 1900-01-01, que parece um preenchimento
+    para uma data desconhecida (a confirmar com o IPPUC); é um valor anormal (decidido em 2026-12-10):
+    vai para a tabela de problemas e fica de fora dos indicadores. (dicionário do IPPUC)
+  dta_cancelamento_alv_com_corrigido: >-
+    Data de cancelamento ou fechamento do alvará comercial (pode vir da Receita Federal). Vazio =
+    sem data de cancelamento. Uma data é de 2200, provavelmente erro de digitação (a confirmar).
+    Uma data de cancelamento antes da data de emissão é anormal (2026-12-10). (dicionário do IPPUC)
+  coord_x: >-
+    Centroide do lote, coordenada leste–oeste (a convenção usual para x), em metros, num sistema de
+    coordenadas projetado ainda a confirmar com a equipe. É a mesma coisa (localização) que
+    coord_lon dos alvarás comerciais, em outra escala e sistema: não dá para comparar sem converter.
+    (Lotes SERC não tem dicionário do IPPUC: sentido tirado do nome e do conteúdo)
+  coord_y: >-
+    Centroide do lote, coordenada norte–sul (a convenção usual para y), em metros, no mesmo sistema.
+    Faz par com coord_lat dos alvarás comerciais, com a mesma ressalva. (sem dicionário do IPPUC)
+  zoneamento_lote: >-
+    Zona do lote (o nome). Relacionado com grupo_zoneamento_lote do CVCO e dos alvarás de
+    construção, mas não é a mesma coisa. (sem dicionário do IPPUC)
+  sigla_zoneamento_lote: >-
+    Sigla da zona (a confirmar). (sem dicionário do IPPUC)
+  complemento_zoneamento_lote: >-
+    Complemento da zona (por exemplo "ZONA RESIDENCIAL 4 - INCENTIVO BATEL"). Em alguns lotes leva
+    uma marca entre parênteses: "(ALERTA 421)" (o 421 é o Decreto 421, sobre o pedido dos incentivos
+    fiscais do programa), "(BEM TOMBADO)" e "(ESQUINA PRIORITÁRIA)";
+    o que cada marca indica ainda é para perguntar à equipe. (sem dicionário do IPPUC)
+  nome_subsetor_serc: >-
+    Nome completo do subsetor do SERC (por exemplo "Setor de Transição 02"); cada nome corresponde a
+    exatamente um código em subsetor_serc. (sem dicionário do IPPUC)
+  ano_alv_lote: >-
+    Ano de emissão do alvará de construção do lote. Tem anos, não números de alvará, embora a coluna
+    original se chame "Alvará". É a mesma coisa, na mesma escala, que ano_alv_ct dos alvarás de
+    construção (e o ano de dta_alv_ct do CVCO). (informação de 2026-11-08)
+  ano_cvco_lote: >-
+    Ano de emissão do CVCO do lote. Tem anos, não números de certificado, embora a coluna original
+    se chame "CVCO". É a mesma coisa, na mesma escala, que ano_cvco do CVCO.
+    (informação de 2026-11-08)
