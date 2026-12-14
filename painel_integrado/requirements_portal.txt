@@ -1,0 +1,11 @@
+# Ambiente da aplicação de consulta; as bases tratadas já estão incluídas.
+# As dependências de preparação de dados são independentes.
+dash>=3.3,<5
+plotly>=6.3,<8
+pandas>=2.2,<4
+numpy>=1.26,<3
+pyarrow>=16,<27
+shapely>=2,<3
+PyYAML>=6,<7
+Flask>=3,<4
+mistune>=3,<4

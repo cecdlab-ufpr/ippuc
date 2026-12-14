@@ -1,0 +1,42 @@
+# .gitignore: o que o git deixa de fora quando esta pasta for para o
+# repositório da equipe (decidido em 2026-12-10).
+#
+# Cada linha é um caminho, contado a partir desta pasta. O git não guarda
+# nenhum arquivo que combine com uma linha daqui. Uma linha que começa com "!"
+# é uma exceção: traz de volta um arquivo que a linha anterior deixou de fora.
+# O texto depois de "#" é comentário.
+#
+# O .gitignore da raiz do repositório (da equipe) também vale dentro desta
+# pasta: por exemplo, ele já deixa de fora todo arquivo .pdf.
+#
+# Criado em 2026-12-10 05:07; mudado em 2026-12-10 05:25, 06:43 (as pastas
+# 2_1_documentos_ippuc e 2_2_configuracoes viraram 2_0_… e 2_1_…) e 10:06
+# (4_Relatorio).
+
+# As bases originais do IPPUC e as bases tratadas. Têm CPF/CNPJ
+# (num_cpf_cnpj), e um CPF identifica uma pessoa. Ficam só no computador de
+# quem trabalha no projeto.
+1_Dados/1_1_bases_originais/
+1_Dados/1_2_bases_tratadas/
+
+# Os documentos que o IPPUC enviou, menos a tabela CNAE (como a equipe faz no
+# .gitignore da raiz do repositório). A tabela CNAE entra porque os scripts a
+# leem: ela diz quais atividades são estratégicas. O que os scripts precisam
+# saber dos outros documentos (por exemplo, o nome e o tipo de cada variável)
+# fica escrito nos arquivos .yaml de 2_Metadados/2_1_configuracoes, que entram.
+2_Metadados/2_0_documentos_ippuc/*
+!2_Metadados/2_0_documentos_ippuc/CNAE_Detalhado_Completo_semvazio.csv
+
+# A pasta de trabalho local (instruções, explicações do código e scripts fora
+# do foco do projeto). Não vai para o repositório.
+Claude/
+
+# Os registros do projeto: o que foi feito, como e por quê; as observações e
+# os problemas; e o registro de cada execução (execucoes). Ficam fora por
+# enquanto, para o foco ser terminar o principal do projeto (decidido em
+# 2026-12-10 10:06). Para que entrem, basta apagar a linha abaixo.
+4_Relatorio/
+
+# Arquivos que o próprio Python cria quando roda os scripts.
+__pycache__/
+*.pyc

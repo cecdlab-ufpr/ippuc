@@ -1,0 +1,1088 @@
+{
+  "o_que_deu_errado": [],
+  "executado_em": "2026-12-10 14:13",
+  "versoes": {
+    "python": "3.15.0",
+    "pandas": "3.0.6",
+    "numpy": "2.5.4",
+    "pyarrow": "26.0.1",
+    "pyyaml": "6.0.4"
+  },
+  "entradas": {
+    "tratamento_executado_em": "2026-12-10 14:12",
+    "alvaras": {
+      "arquivo": "1_Dados/1_2_bases_tratadas/Alvaras_Comerciais_Curitiba_tratado.parquet",
+      "linhas": 1144693
+    },
+    "alvaras_serc": {
+      "arquivo": "1_Dados/1_2_bases_tratadas/Alvaras_Comerciais_SERC_tratado.parquet",
+      "linhas": 113544
+    },
+    "lotes_serc": {
+      "arquivo": "1_Dados/1_2_bases_tratadas/Lotes_SERC_tratado.parquet",
+      "linhas": 5017
+    },
+    "cnae": {
+      "arquivo": "2_Metadados/2_0_documentos_ippuc/CNAE_Detalhado_Completo_semvazio.csv",
+      "linhas": 1332
+    }
+  },
+  "indicadores": {
+    "ECO-01": {
+      "calculado": true,
+      "tipo": "contagem",
+      "tabela": "alvaras",
+      "periodo": {
+        "primeiro_dia": "2015-01-01",
+        "ultimo_dia": "2026-05-30",
+        "pedacos": 139
+      },
+      "resultados": [
+        {
+          "linha": "alvaras",
+          "area": "Curitiba",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido"
+          ],
+          "numerador": 689401,
+          "denominador": null,
+          "deixados_de_fora": 0,
+          "deixados_por_coluna_e_motivo": {},
+          "sem_data": 4360,
+          "sem_data_por_motivo": {
+            "preenchimento": 4360
+          }
+        },
+        {
+          "linha": "novas_empresas",
+          "area": "Curitiba",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "num_cpf_cnpj",
+            "objectid"
+          ],
+          "numerador": 676410,
+          "denominador": null,
+          "deixados_de_fora": 17,
+          "deixados_por_coluna_e_motivo": {
+            "num_cpf_cnpj": {
+              "pode_haver_alvara_anterior": 14,
+              "vazio": 3
+            }
+          },
+          "sem_data": 4360,
+          "sem_data_por_motivo": {
+            "preenchimento": 4360
+          }
+        },
+        {
+          "linha": "alvaras",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid"
+          ],
+          "numerador": 59749,
+          "denominador": null,
+          "deixados_de_fora": 0,
+          "deixados_por_coluna_e_motivo": {},
+          "sem_data": 1822,
+          "sem_data_por_motivo": {
+            "preenchimento": 1822
+          }
+        },
+        {
+          "linha": "novas_empresas",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "num_cpf_cnpj"
+          ],
+          "numerador": 59075,
+          "denominador": null,
+          "deixados_de_fora": 4,
+          "deixados_por_coluna_e_motivo": {
+            "num_cpf_cnpj": {
+              "pode_haver_alvara_anterior": 3,
+              "vazio": 1
+            }
+          },
+          "sem_data": 1822,
+          "sem_data_por_motivo": {
+            "preenchimento": 1822
+          }
+        },
+        {
+          "linha": "alvaras",
+          "area": "Curitiba (sem SERC)",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid"
+          ],
+          "numerador": 629652,
+          "denominador": null,
+          "deixados_de_fora": 0,
+          "deixados_por_coluna_e_motivo": {},
+          "sem_data": 2538,
+          "sem_data_por_motivo": {
+            "preenchimento": 2538
+          }
+        },
+        {
+          "linha": "novas_empresas",
+          "area": "Curitiba (sem SERC)",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "num_cpf_cnpj"
+          ],
+          "numerador": 618586,
+          "denominador": null,
+          "deixados_de_fora": 8,
+          "deixados_por_coluna_e_motivo": {
+            "num_cpf_cnpj": {
+              "pode_haver_alvara_anterior": 6,
+              "vazio": 2
+            }
+          },
+          "sem_data": 2538,
+          "sem_data_por_motivo": {
+            "preenchimento": 2538
+          }
+        }
+      ]
+    },
+    "ECO-02": {
+      "calculado": true,
+      "tipo": "razao",
+      "tabela": "alvaras",
+      "periodo": {
+        "primeiro_dia": "2015-01-01",
+        "ultimo_dia": "2026-05-30",
+        "pedacos": 139
+      },
+      "resultados": [
+        {
+          "linha": "alvaras",
+          "area": "Curitiba",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "cod_ativ_principal_rev"
+          ],
+          "numerador": 74065,
+          "denominador": 657895,
+          "deixados_de_fora": 31506,
+          "deixados_por_coluna_e_motivo": {
+            "cod_ativ_principal_rev": {
+              "fora_da_tabela": 30849,
+              "vazio": 657
+            }
+          },
+          "sem_data": 4360,
+          "sem_data_por_motivo": {
+            "preenchimento": 4360
+          }
+        },
+        {
+          "linha": "novas_empresas",
+          "area": "Curitiba",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "num_cpf_cnpj",
+            "objectid",
+            "cod_ativ_principal_rev"
+          ],
+          "numerador": 73069,
+          "denominador": 650390,
+          "deixados_de_fora": 26037,
+          "deixados_por_coluna_e_motivo": {
+            "cod_ativ_principal_rev": {
+              "fora_da_tabela": 25393,
+              "vazio": 636
+            },
+            "num_cpf_cnpj": {
+              "pode_haver_alvara_anterior": 14,
+              "vazio": 3
+            }
+          },
+          "sem_data": 4360,
+          "sem_data_por_motivo": {
+            "preenchimento": 4360
+          }
+        },
+        {
+          "linha": "alvaras",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "cod_ativ_principal_rev"
+          ],
+          "numerador": 8519,
+          "denominador": 57304,
+          "deixados_de_fora": 2445,
+          "deixados_por_coluna_e_motivo": {
+            "cod_ativ_principal_rev": {
+              "fora_da_tabela": 2369,
+              "vazio": 76
+            }
+          },
+          "sem_data": 1822,
+          "sem_data_por_motivo": {
+            "preenchimento": 1822
+          }
+        },
+        {
+          "linha": "novas_empresas",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "num_cpf_cnpj",
+            "cod_ativ_principal_rev"
+          ],
+          "numerador": 8440,
+          "denominador": 56875,
+          "deixados_de_fora": 2204,
+          "deixados_por_coluna_e_motivo": {
+            "cod_ativ_principal_rev": {
+              "fora_da_tabela": 2125,
+              "vazio": 76
+            },
+            "num_cpf_cnpj": {
+              "pode_haver_alvara_anterior": 3,
+              "vazio": 1
+            }
+          },
+          "sem_data": 1822,
+          "sem_data_por_motivo": {
+            "preenchimento": 1822
+          }
+        },
+        {
+          "linha": "alvaras",
+          "area": "Curitiba (sem SERC)",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "cod_ativ_principal_rev"
+          ],
+          "numerador": 65546,
+          "denominador": 600591,
+          "deixados_de_fora": 29061,
+          "deixados_por_coluna_e_motivo": {
+            "cod_ativ_principal_rev": {
+              "fora_da_tabela": 28480,
+              "vazio": 581
+            }
+          },
+          "sem_data": 2538,
+          "sem_data_por_motivo": {
+            "preenchimento": 2538
+          }
+        },
+        {
+          "linha": "novas_empresas",
+          "area": "Curitiba (sem SERC)",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "num_cpf_cnpj",
+            "cod_ativ_principal_rev"
+          ],
+          "numerador": 64718,
+          "denominador": 594305,
+          "deixados_de_fora": 24289,
+          "deixados_por_coluna_e_motivo": {
+            "cod_ativ_principal_rev": {
+              "fora_da_tabela": 23724,
+              "vazio": 561
+            },
+            "num_cpf_cnpj": {
+              "pode_haver_alvara_anterior": 6,
+              "vazio": 2
+            }
+          },
+          "sem_data": 2538,
+          "sem_data_por_motivo": {
+            "preenchimento": 2538
+          }
+        }
+      ]
+    },
+    "ECO-03": {
+      "calculado": true,
+      "tipo": "contagem",
+      "tabela": "alvaras",
+      "periodo": {
+        "primeiro_dia": "2015-01-01",
+        "ultimo_dia": "2026-05-30",
+        "pedacos": 139
+      },
+      "resultados": [
+        {
+          "linha": "alvaras",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "indicacao_fiscal"
+          ],
+          "numerador": 3609,
+          "denominador": null,
+          "deixados_de_fora": 9059,
+          "deixados_por_coluna_e_motivo": {
+            "indicacao_fiscal": {
+              "fora_dos_lotes_serc": 213,
+              "vazio": 8846
+            }
+          },
+          "sem_data": 624,
+          "sem_data_por_motivo": {
+            "preenchimento": 624
+          }
+        },
+        {
+          "linha": "novas_empresas",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "num_cpf_cnpj",
+            "indicacao_fiscal"
+          ],
+          "numerador": 3481,
+          "denominador": null,
+          "deixados_de_fora": 8989,
+          "deixados_por_coluna_e_motivo": {
+            "indicacao_fiscal": {
+              "fora_dos_lotes_serc": 210,
+              "vazio": 8779
+            },
+            "num_cpf_cnpj": {
+              "pode_haver_alvara_anterior": 1,
+              "vazio": 1
+            }
+          },
+          "sem_data": 624,
+          "sem_data_por_motivo": {
+            "preenchimento": 624
+          }
+        }
+      ]
+    },
+    "ECO-04": {
+      "calculado": true,
+      "tipo": "razao",
+      "tabela": "alvaras",
+      "periodo": {
+        "primeiro_dia": "2015-01-01",
+        "ultimo_dia": "2026-05-30",
+        "pedacos": 139
+      },
+      "resultados": [
+        {
+          "linha": "alvaras",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "cod_ativ_principal_rev",
+            "indicacao_fiscal"
+          ],
+          "numerador": 597,
+          "denominador": 6705,
+          "deixados_de_fora": 4259,
+          "deixados_por_coluna_e_motivo": {
+            "cod_ativ_principal_rev": {
+              "fora_da_tabela": 2369,
+              "vazio": 76
+            },
+            "indicacao_fiscal": {
+              "fora_dos_lotes_serc": 75,
+              "vazio": 1756
+            }
+          },
+          "sem_data": 1280,
+          "sem_data_por_motivo": {
+            "preenchimento": 1280
+          }
+        },
+        {
+          "linha": "novas_empresas",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "num_cpf_cnpj",
+            "cod_ativ_principal_rev",
+            "indicacao_fiscal"
+          ],
+          "numerador": 563,
+          "denominador": 6640,
+          "deixados_de_fora": 4001,
+          "deixados_por_coluna_e_motivo": {
+            "cod_ativ_principal_rev": {
+              "fora_da_tabela": 2125,
+              "vazio": 76
+            },
+            "indicacao_fiscal": {
+              "fora_dos_lotes_serc": 73,
+              "vazio": 1742
+            },
+            "num_cpf_cnpj": {
+              "pode_haver_alvara_anterior": 1
+            }
+          },
+          "sem_data": 1280,
+          "sem_data_por_motivo": {
+            "preenchimento": 1280
+          }
+        }
+      ]
+    },
+    "ECO-05": {
+      "calculado": true,
+      "tipo": "permanencia",
+      "tabela": "alvaras",
+      "periodo": {
+        "primeiro_dia": "2015-01-01",
+        "ultimo_dia": "2026-05-30",
+        "pedacos": 139
+      },
+      "resultados": [
+        {
+          "linha": "abertos_no_marco",
+          "area": "Curitiba",
+          "marco": "lc150",
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "dta_cancelamento_alv_com_corrigido"
+          ],
+          "numerador": 647559,
+          "denominador": 668841,
+          "deixados_de_fora": 31555,
+          "deixados_por_coluna_e_motivo": {
+            "dta_cancelamento_alv_com_corrigido": {
+              "antes_da_outra_data": 446,
+              "fora_do_intervalo": 1,
+              "vazio": 28895
+            },
+            "dta_emissao_alv_com_corrigido": {
+              "preenchimento": 2656
+            }
+          },
+          "sem_data": 0,
+          "sem_data_por_motivo": {}
+        },
+        {
+          "linha": "abertos_no_marco",
+          "area": "Curitiba",
+          "marco": "decretos_418_422",
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "dta_cancelamento_alv_com_corrigido"
+          ],
+          "numerador": 683738,
+          "denominador": 692069,
+          "deixados_de_fora": 31557,
+          "deixados_por_coluna_e_motivo": {
+            "dta_cancelamento_alv_com_corrigido": {
+              "antes_da_outra_data": 446,
+              "fora_do_intervalo": 1,
+              "vazio": 28900
+            },
+            "dta_emissao_alv_com_corrigido": {
+              "preenchimento": 2653
+            }
+          },
+          "sem_data": 0,
+          "sem_data_por_motivo": {}
+        },
+        {
+          "linha": "abertos_no_marco",
+          "area": "SERC",
+          "marco": "lc150",
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "dta_cancelamento_alv_com_corrigido",
+            "objectid"
+          ],
+          "numerador": 58134,
+          "denominador": 59786,
+          "deixados_de_fora": 5674,
+          "deixados_por_coluna_e_motivo": {
+            "dta_cancelamento_alv_com_corrigido": {
+              "antes_da_outra_data": 76,
+              "fora_do_intervalo": 1,
+              "vazio": 4485
+            },
+            "dta_emissao_alv_com_corrigido": {
+              "preenchimento": 1266
+            }
+          },
+          "sem_data": 0,
+          "sem_data_por_motivo": {}
+        },
+        {
+          "linha": "abertos_no_marco",
+          "area": "SERC",
+          "marco": "decretos_418_422",
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "dta_cancelamento_alv_com_corrigido",
+            "objectid"
+          ],
+          "numerador": 62180,
+          "denominador": 62847,
+          "deixados_de_fora": 5673,
+          "deixados_por_coluna_e_motivo": {
+            "dta_cancelamento_alv_com_corrigido": {
+              "antes_da_outra_data": 76,
+              "fora_do_intervalo": 1,
+              "vazio": 4486
+            },
+            "dta_emissao_alv_com_corrigido": {
+              "preenchimento": 1264
+            }
+          },
+          "sem_data": 0,
+          "sem_data_por_motivo": {}
+        },
+        {
+          "linha": "abertos_no_marco",
+          "area": "Curitiba (sem SERC)",
+          "marco": "lc150",
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "dta_cancelamento_alv_com_corrigido",
+            "objectid"
+          ],
+          "numerador": 589425,
+          "denominador": 609055,
+          "deixados_de_fora": 25881,
+          "deixados_por_coluna_e_motivo": {
+            "dta_cancelamento_alv_com_corrigido": {
+              "antes_da_outra_data": 370,
+              "vazio": 24410
+            },
+            "dta_emissao_alv_com_corrigido": {
+              "preenchimento": 1390
+            }
+          },
+          "sem_data": 0,
+          "sem_data_por_motivo": {}
+        },
+        {
+          "linha": "abertos_no_marco",
+          "area": "Curitiba (sem SERC)",
+          "marco": "decretos_418_422",
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "dta_cancelamento_alv_com_corrigido",
+            "objectid"
+          ],
+          "numerador": 621558,
+          "denominador": 629222,
+          "deixados_de_fora": 25884,
+          "deixados_por_coluna_e_motivo": {
+            "dta_cancelamento_alv_com_corrigido": {
+              "antes_da_outra_data": 370,
+              "vazio": 24414
+            },
+            "dta_emissao_alv_com_corrigido": {
+              "preenchimento": 1389
+            }
+          },
+          "sem_data": 0,
+          "sem_data_por_motivo": {}
+        }
+      ]
+    },
+    "ECO-06": {
+      "calculado": true,
+      "tipo": "sobrevivencia",
+      "tabela": "alvaras",
+      "periodo": {
+        "primeiro_dia": "2015-01-01",
+        "ultimo_dia": "2026-05-30",
+        "pedacos": 139
+      },
+      "resultados": [
+        {
+          "linha": "ativos_2_anos",
+          "area": "Curitiba",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "dta_cancelamento_alv_com_corrigido"
+          ],
+          "numerador": 392789,
+          "denominador": 511888,
+          "deixados_de_fora": 7879,
+          "deixados_por_coluna_e_motivo": {
+            "dta_cancelamento_alv_com_corrigido": {
+              "vazio": 7879
+            }
+          },
+          "sem_data": 4360,
+          "sem_data_por_motivo": {
+            "preenchimento": 4360
+          }
+        },
+        {
+          "linha": "ativos_5_anos",
+          "area": "Curitiba",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "dta_cancelamento_alv_com_corrigido"
+          ],
+          "numerador": 242924,
+          "denominador": 355525,
+          "deixados_de_fora": 13250,
+          "deixados_por_coluna_e_motivo": {
+            "dta_cancelamento_alv_com_corrigido": {
+              "vazio": 13250
+            }
+          },
+          "sem_data": 4360,
+          "sem_data_por_motivo": {
+            "preenchimento": 4360
+          }
+        },
+        {
+          "linha": "ativos_2_anos",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "dta_cancelamento_alv_com_corrigido",
+            "objectid"
+          ],
+          "numerador": 33957,
+          "denominador": 42982,
+          "deixados_de_fora": 941,
+          "deixados_por_coluna_e_motivo": {
+            "dta_cancelamento_alv_com_corrigido": {
+              "vazio": 941
+            }
+          },
+          "sem_data": 1822,
+          "sem_data_por_motivo": {
+            "preenchimento": 1822
+          }
+        },
+        {
+          "linha": "ativos_5_anos",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "dta_cancelamento_alv_com_corrigido",
+            "objectid"
+          ],
+          "numerador": 22468,
+          "denominador": 32771,
+          "deixados_de_fora": 1567,
+          "deixados_por_coluna_e_motivo": {
+            "dta_cancelamento_alv_com_corrigido": {
+              "vazio": 1567
+            }
+          },
+          "sem_data": 1822,
+          "sem_data_por_motivo": {
+            "preenchimento": 1822
+          }
+        },
+        {
+          "linha": "ativos_2_anos",
+          "area": "Curitiba (sem SERC)",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "dta_cancelamento_alv_com_corrigido",
+            "objectid"
+          ],
+          "numerador": 358832,
+          "denominador": 468906,
+          "deixados_de_fora": 6938,
+          "deixados_por_coluna_e_motivo": {
+            "dta_cancelamento_alv_com_corrigido": {
+              "vazio": 6938
+            }
+          },
+          "sem_data": 2538,
+          "sem_data_por_motivo": {
+            "preenchimento": 2538
+          }
+        },
+        {
+          "linha": "ativos_5_anos",
+          "area": "Curitiba (sem SERC)",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "dta_cancelamento_alv_com_corrigido",
+            "objectid"
+          ],
+          "numerador": 220456,
+          "denominador": 322754,
+          "deixados_de_fora": 11683,
+          "deixados_por_coluna_e_motivo": {
+            "dta_cancelamento_alv_com_corrigido": {
+              "vazio": 11683
+            }
+          },
+          "sem_data": 2538,
+          "sem_data_por_motivo": {
+            "preenchimento": 2538
+          }
+        }
+      ]
+    },
+    "ECO-07": {
+      "calculado": true,
+      "tipo": "razao",
+      "tabela": "alvaras",
+      "periodo": {
+        "primeiro_dia": "2015-01-01",
+        "ultimo_dia": "2026-05-30",
+        "pedacos": 139
+      },
+      "resultados": [
+        {
+          "linha": "alvaras",
+          "area": "Curitiba",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "cod_ativ_principal_rev"
+          ],
+          "numerador": 3506,
+          "denominador": 657895,
+          "deixados_de_fora": 31506,
+          "deixados_por_coluna_e_motivo": {
+            "cod_ativ_principal_rev": {
+              "fora_da_tabela": 30849,
+              "vazio": 657
+            }
+          },
+          "sem_data": 4360,
+          "sem_data_por_motivo": {
+            "preenchimento": 4360
+          }
+        },
+        {
+          "linha": "alvaras",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "cod_ativ_principal_rev"
+          ],
+          "numerador": 1014,
+          "denominador": 57304,
+          "deixados_de_fora": 2445,
+          "deixados_por_coluna_e_motivo": {
+            "cod_ativ_principal_rev": {
+              "fora_da_tabela": 2369,
+              "vazio": 76
+            }
+          },
+          "sem_data": 1822,
+          "sem_data_por_motivo": {
+            "preenchimento": 1822
+          }
+        },
+        {
+          "linha": "alvaras",
+          "area": "Curitiba (sem SERC)",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "cod_ativ_principal_rev"
+          ],
+          "numerador": 2492,
+          "denominador": 600591,
+          "deixados_de_fora": 29061,
+          "deixados_por_coluna_e_motivo": {
+            "cod_ativ_principal_rev": {
+              "fora_da_tabela": 28480,
+              "vazio": 581
+            }
+          },
+          "sem_data": 2538,
+          "sem_data_por_motivo": {
+            "preenchimento": 2538
+          }
+        }
+      ]
+    },
+    "ECO-08": {
+      "calculado": true,
+      "tipo": "contagem",
+      "tabela": "alvaras",
+      "periodo": {
+        "primeiro_dia": "2015-01-01",
+        "ultimo_dia": "2026-05-30",
+        "pedacos": 139
+      },
+      "resultados": [
+        {
+          "linha": "autonomo_alvaras",
+          "area": "Curitiba",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "tipo_negocio_simplificado"
+          ],
+          "numerador": 30872,
+          "denominador": null,
+          "deixados_de_fora": 0,
+          "deixados_por_coluna_e_motivo": {},
+          "sem_data": 2374,
+          "sem_data_por_motivo": {
+            "preenchimento": 2374
+          }
+        },
+        {
+          "linha": "autonomo_novas_empresas",
+          "area": "Curitiba",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "tipo_negocio_simplificado",
+            "num_cpf_cnpj",
+            "objectid"
+          ],
+          "numerador": 25387,
+          "denominador": null,
+          "deixados_de_fora": 9,
+          "deixados_por_coluna_e_motivo": {
+            "num_cpf_cnpj": {
+              "pode_haver_alvara_anterior": 7,
+              "vazio": 2
+            }
+          },
+          "sem_data": 2374,
+          "sem_data_por_motivo": {
+            "preenchimento": 2374
+          }
+        },
+        {
+          "linha": "mei_alvaras",
+          "area": "Curitiba",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "tipo_negocio_simplificado"
+          ],
+          "numerador": 188252,
+          "denominador": null,
+          "deixados_de_fora": 0,
+          "deixados_por_coluna_e_motivo": {},
+          "sem_data": 1,
+          "sem_data_por_motivo": {
+            "preenchimento": 1
+          }
+        },
+        {
+          "linha": "mei_novas_empresas",
+          "area": "Curitiba",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "tipo_negocio_simplificado",
+            "num_cpf_cnpj",
+            "objectid"
+          ],
+          "numerador": 187471,
+          "denominador": null,
+          "deixados_de_fora": 0,
+          "deixados_por_coluna_e_motivo": {},
+          "sem_data": 1,
+          "sem_data_por_motivo": {
+            "preenchimento": 1
+          }
+        },
+        {
+          "linha": "autonomo_alvaras",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "tipo_negocio_simplificado"
+          ],
+          "numerador": 2368,
+          "denominador": null,
+          "deixados_de_fora": 0,
+          "deixados_por_coluna_e_motivo": {},
+          "sem_data": 1116,
+          "sem_data_por_motivo": {
+            "preenchimento": 1116
+          }
+        },
+        {
+          "linha": "autonomo_novas_empresas",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "tipo_negocio_simplificado",
+            "num_cpf_cnpj"
+          ],
+          "numerador": 2123,
+          "denominador": null,
+          "deixados_de_fora": 1,
+          "deixados_por_coluna_e_motivo": {
+            "num_cpf_cnpj": {
+              "pode_haver_alvara_anterior": 1
+            }
+          },
+          "sem_data": 1116,
+          "sem_data_por_motivo": {
+            "preenchimento": 1116
+          }
+        },
+        {
+          "linha": "mei_alvaras",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "tipo_negocio_simplificado"
+          ],
+          "numerador": 9063,
+          "denominador": null,
+          "deixados_de_fora": 0,
+          "deixados_por_coluna_e_motivo": {},
+          "sem_data": 0,
+          "sem_data_por_motivo": {}
+        },
+        {
+          "linha": "mei_novas_empresas",
+          "area": "SERC",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "tipo_negocio_simplificado",
+            "num_cpf_cnpj"
+          ],
+          "numerador": 9027,
+          "denominador": null,
+          "deixados_de_fora": 0,
+          "deixados_por_coluna_e_motivo": {},
+          "sem_data": 0,
+          "sem_data_por_motivo": {}
+        },
+        {
+          "linha": "autonomo_alvaras",
+          "area": "Curitiba (sem SERC)",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "tipo_negocio_simplificado"
+          ],
+          "numerador": 28504,
+          "denominador": null,
+          "deixados_de_fora": 0,
+          "deixados_por_coluna_e_motivo": {},
+          "sem_data": 1258,
+          "sem_data_por_motivo": {
+            "preenchimento": 1258
+          }
+        },
+        {
+          "linha": "autonomo_novas_empresas",
+          "area": "Curitiba (sem SERC)",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "tipo_negocio_simplificado",
+            "num_cpf_cnpj"
+          ],
+          "numerador": 23725,
+          "denominador": null,
+          "deixados_de_fora": 4,
+          "deixados_por_coluna_e_motivo": {
+            "num_cpf_cnpj": {
+              "pode_haver_alvara_anterior": 2,
+              "vazio": 2
+            }
+          },
+          "sem_data": 1258,
+          "sem_data_por_motivo": {
+            "preenchimento": 1258
+          }
+        },
+        {
+          "linha": "mei_alvaras",
+          "area": "Curitiba (sem SERC)",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "tipo_negocio_simplificado"
+          ],
+          "numerador": 179189,
+          "denominador": null,
+          "deixados_de_fora": 0,
+          "deixados_por_coluna_e_motivo": {},
+          "sem_data": 1,
+          "sem_data_por_motivo": {
+            "preenchimento": 1
+          }
+        },
+        {
+          "linha": "mei_novas_empresas",
+          "area": "Curitiba (sem SERC)",
+          "marco": null,
+          "colunas_usadas": [
+            "dta_emissao_alv_com_corrigido",
+            "objectid",
+            "tipo_negocio_simplificado",
+            "num_cpf_cnpj"
+          ],
+          "numerador": 178514,
+          "denominador": null,
+          "deixados_de_fora": 0,
+          "deixados_por_coluna_e_motivo": {},
+          "sem_data": 1,
+          "sem_data_por_motivo": {
+            "preenchimento": 1
+          }
+        }
+      ]
+    }
+  },
+  "saidas": [
+    "1_Dados/1_3_tabelas_indicadores/valores_dos_indicadores.csv",
+    "1_Dados/1_3_tabelas_indicadores/resumo_dos_indicadores.json"
+  ]
+}
