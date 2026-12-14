@@ -26,7 +26,8 @@ descritiva=load('descritiva',A1/'app_dash.py')
 descritiva.mount(server,index_for('descritiva'))
 economicos=load('economicos',A2/'3_Scripts'/'3_3_dashboard'/'app.py')
 docmapa=load('documentacao',A3/'documentacao.py')
-mapa=load('mapa',A3/'app.py')
+# A Aba 3 é a versão em Next.js (aba3_next), servida já compilada em /mapa/. A pasta aba3_mapa fica
+# para os dados, a documentação e o preparo das bases.
 
 @server.route('/')
 def inicio():
@@ -63,18 +64,29 @@ def notas():
     intro='<h1>Notas técnicas e fontes</h1><p>O painel apresenta medidas descritivas e de monitoramento. Comparações antes e depois do programa não demonstram efeito causal sem estratégia de identificação adequada. Os dados e regras originais foram preservados; as diferenças de recorte devem ser consideradas na leitura.</p><p><strong>Marcos legais:</strong> LC 150 de 18/12/2025 e Decretos 418–422 de 31/03/2026. O gráfico anual do mapa original usa uma marca indicativa anterior, que precisa de validação metodológica.</p>'
     return page('Notas técnicas','notas','<article class="portal-doc">'+intro+md(a1)+eco+mapdocs+'</article>')
 
-# Optional enhanced map (same origin, no iframe). If not built, the full Dash map remains available.
+# Aba 3: site estático do Next.js (aba3_next/out), compilado com NEXT_PUBLIC_BASE_PATH=/mapa.
+@server.route('/mapa/',defaults={'path':''})
+@server.route('/mapa/<path:path>')
+def mapa(path):
+    if not (NEXT/'index.html').exists():
+        return page('Mapa interativo','mapa','<article class="portal-doc"><h1>Mapa interativo</h1><p>O mapa precisa ser compilado uma vez com o arquivo PREPARAR_MAPA.bat (requer Node.js).</p></article>'),503
+    candidate=NEXT/path
+    if candidate.is_dir():path=(path.rstrip('/')+'/index.html').lstrip('/')  # com /, não \ (Windows)
+    resp=send_from_directory(NEXT,path)
+    # o .gz é descompactado pelo próprio mapa; sem isso o navegador descompacta antes e o mapa não abre
+    if path.endswith('.gz'):resp.headers.pop('Content-Encoding',None)
+    return resp
+
+@server.route('/mapa')
+def mapa_sem_barra():return redirect('/mapa/')
+
+# Endereço antigo do mapa comparativo, que agora é o próprio mapa interativo.
 @server.route('/comparativo/',defaults={'path':''})
 @server.route('/comparativo/<path:path>')
-def comparativo(path):
-    if not (NEXT/'index.html').exists():
-        return page('Mapa comparativo','mapa','<article class="portal-doc"><h1>Mapa comparativo</h1><p>A versão com até seis mapas precisa ser preparada uma vez com o arquivo PREPARAR_MAPA_COMPARATIVO.bat. O mapa interativo principal já está disponível.</p><p><a href="/mapa/">Voltar ao mapa interativo</a></p></article>'),503
-    candidate=NEXT/path
-    if candidate.is_dir():path=str(Path(path)/'index.html')
-    return send_from_directory(NEXT,path)
+def comparativo(path):return redirect('/mapa/'+path)
 
 @server.route('/saude')
-def saude():return {'status':'ok','modulos':['descritiva','indicadores','mapa'],'comparativo':(NEXT/'index.html').is_file()}
+def saude():return {'status':'ok','modulos':['descritiva','indicadores','mapa'],'mapa_compilado':(NEXT/'index.html').is_file()}
 
 if __name__=='__main__':
     port=int(os.environ.get('IPPUC_PORT','8080'))

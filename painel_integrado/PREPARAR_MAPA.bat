@@ -6,15 +6,15 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-set NEXT_PUBLIC_BASE_PATH=/comparativo
+set NEXT_PUBLIC_BASE_PATH=/mapa
 call npm ci
 if errorlevel 1 goto erro
 call npm run build
 if errorlevel 1 goto erro
-echo Mapa comparativo preparado. Abra o painel e acesse Mapa comparativo.
+echo Mapa interativo compilado em aba3_next\out. Abra o painel e acesse Mapa interativo.
 pause
 exit /b 0
 :erro
-echo Falha na compilacao. O mapa principal em Dash continua disponivel.
+echo Falha na compilacao. A versao ja compilada em aba3_next\out continua valendo.
 pause
 exit /b 1

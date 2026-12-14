@@ -11,7 +11,7 @@ Painel de monitoramento urbano e econômico do programa Curitiba de Volta ao Cen
 
 Se o navegador não abrir, digite o endereço manualmente. Se ocorrer erro, copie a mensagem do terminal. Não é necessário conhecimento de Python.
 
-**Mapa comparativo:** o mapa principal funciona sem Node. Para habilitar também a versão original com até seis mapas simultâneos, instale Node.js LTS e execute `PREPARAR_MAPA_COMPARATIVO.bat` (internet necessária para instalação e compilação). Depois abra a página Mapa interativo e clique em Mapa comparativo. Ambas as versões usam o mesmo servidor e navegação; não há iframe. Os dados já estão incluídos.
+**Mapa interativo:** a Aba 3 é a versão em Next.js/TypeScript (`aba3_next`), com até seis mapas lado a lado. Ela vai já compilada em `aba3_next/out/` e o `portal.py` a serve em `/mapa/`, então abre sem Node.js. Só é preciso compilar de novo depois de mudar o código ou os dados do mapa: instale Node.js LTS e execute `PREPARAR_MAPA.bat`.
 
 ## Padrão visual
 
@@ -22,7 +22,7 @@ Utiliza a marca IPPUC do repositório, Roboto (fallback Segoe UI), cabeçalho ve
 - As bases tratadas de todos os módulos estão no pacote. Nenhuma base bruta foi adicionada.
 - A aba descritiva usa a lógica de agregação original, agora em componentes Dash nativos. Filtros de visualização ficam na barra lateral e tabelas/CSV nos respectivos quadros.
 - A aba de indicadores usa os mesmos CSV e YAML de cálculo originais, com ajuste somente da configuração visual e do tipo de leitura de strings nulas no dashboard.
-- A aba mapa preserva o processamento original e a implementação comparativa alternativa. A versão comparativa depende de compilação Node.
+- A aba mapa usa a versão em Next.js (`aba3_next`). A pasta `aba3_mapa` continua com os dados, a documentação usada nas notas técnicas e os scripts de preparação; o app em Dash dela não é mais carregado pelo portal.
 - As notas técnicas reúnem as regras descritivas, as fórmulas/notas dos indicadores e a documentação do mapa. As referências ao Decreto 420 e aos Decretos 418–422 nas explicações foram corrigidas para 2026; a marca temporal indicativa no mapa original não foi alterada.
 - Filtros não foram sincronizados artificialmente entre módulos: os universos e períodos são diferentes. Nenhuma conclusão causal deve ser obtida somente a partir dos contrastes pré/pós.
 - Antes de publicar, o responsável pelos dados deve revisar o risco de identificação indireta na base espacial, validar os números e aprovar a marca e as notas técnicas.
