@@ -62,7 +62,7 @@ function Painel({ dados }: { dados: Dados }) {
 
   const botao = (id: string, rotulo: string, ativo: boolean) => (
     <button key={id} type="button" aria-pressed={ativo} onClick={() => setEscolha({ ...escolha, atalho: id })}
-            className={`botao h-7 border px-2 text-left text-[12.5px] transition-colors
+            className={`botao h-7 whitespace-nowrap border px-1 text-center text-[12px] tracking-normal transition-colors
               ${ativo ? 'border-destaque bg-destaque text-escuro' : 'border-borda bg-white text-destaque hover:bg-destaque-claro'}`}>
       {rotulo}
     </button>
