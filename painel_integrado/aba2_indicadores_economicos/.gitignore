@@ -11,7 +11,7 @@
 #
 # Criado em 2026-12-10 05:07; mudado em 2026-12-10 05:25, 06:43 (as pastas
 # 2_1_documentos_ippuc e 2_2_configuracoes viraram 2_0_… e 2_1_…) e 10:06
-# (4_Relatorio).
+# (4_Relatorio), e em 2026-12-14 (.claude).
 
 # As bases originais do IPPUC e as bases tratadas. Têm CPF/CNPJ
 # (num_cpf_cnpj), e um CPF identifica uma pessoa. Ficam só no computador de
@@ -28,8 +28,9 @@
 !2_Metadados/2_0_documentos_ippuc/CNAE_Detalhado_Completo_semvazio.csv
 
 # A pasta de trabalho local (instruções, explicações do código e scripts fora
-# do foco do projeto). Não vai para o repositório.
+# do foco do projeto) e a do Claude Code (.claude). Não vão para o repositório.
 Claude/
+.claude/
 
 # Os registros do projeto: o que foi feito, como e por quê; as observações e
 # os problemas; e o registro de cada execução (execucoes). Ficam fora por
