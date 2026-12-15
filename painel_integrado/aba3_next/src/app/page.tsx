@@ -180,8 +180,8 @@ function Painel({ base, malha }: { base: Base; malha: Malha }) {
     <div className="flex min-h-screen flex-col desk:h-screen">
       {/* cabeçalho */}
       <header className="flex flex-none flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-borda bg-white px-3.5 py-2.5 text-escuro desk:h-[54px] desk:flex-nowrap desk:gap-3 desk:px-5 desk:py-0">
-        <div className="flex-auto text-base font-bold tracking-tight desk:flex-none desk:text-lg">Mapa comparativo</div>
-        <div className="order-3 w-full text-xs text-suave desk:order-none desk:w-auto desk:text-[13px]">Mapa interativo dos alvarás comerciais</div>
+        <div className="flex-auto text-base font-bold tracking-tight desk:flex-none desk:text-lg">Mapa interativo</div>
+        <div className="order-3 w-full text-xs text-suave desk:order-none desk:w-auto desk:text-[13px]">Alvarás comerciais de Curitiba</div>
         <div className="order-4 flex items-center gap-2 desk:order-none desk:ml-auto">
           <span className="text-xs text-suave" title="Quantos mapas mostrar lado a lado, para comparar locais">Comparar</span>
           <div className="flex gap-1" role="group" aria-label="Quantidade de mapas">

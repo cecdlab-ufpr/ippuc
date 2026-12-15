@@ -15,6 +15,6 @@ venv/
 # Next.js (gerados no build)
 aba3_next/node_modules/
 aba3_next/.next/
-aba3_next/out/
+# aba3_next/out/ vai para o repositorio: e o mapa (Aba 3) ja compilado, para abrir sem Node.js
 
 .venv_painel/
