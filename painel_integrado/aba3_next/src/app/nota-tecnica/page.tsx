@@ -146,7 +146,7 @@ export default function NotaTecnica() {
                 <li><strong>SERC.</strong> Um alvará é do SERC quando aparece na base <C>alvaras_comerciais_serc</C> (ligação pelo campo <C>OBJECTID</C>).</li>
                 <li><strong>Atividade econômica.</strong> O código da atividade principal (<C>cod_ativ_principal_rev</C>) é cruzado com o dicionário CNAE. Cerca de 21% dos alvarás têm código antigo, sem correspondência na CNAE revisada, e ficam como <em>Não classificado (código antigo)</em>.</li>
                 <li><strong>Lotes do SERC.</strong> Pela Indicação Fiscal, cada alvará recebe a marcação de <strong>UIP</strong> (Unidade de Interesse de Preservação) e o <strong>subsetor</strong>. 89% dos alvarás do SERC encontram o seu lote.</li>
-                <li><strong>Coordenadas.</strong> Lotes e perímetros vêm em UTM zona 22S (SIRGAS 2000) e são convertidos para latitude e longitude. A conversão foi conferida contra as coordenadas dos alvarás (diferença mediana abaixo de 1 cm).</li>
+                <li><strong>Coordenadas.</strong> Lotes e perímetros vêm em UTM zona 22S (SIRGAS 2000) e são convertidos para latitude e longitude em WGS 84. A conversão foi conferida contra as coordenadas dos alvarás (diferença mediana abaixo de 1 cm).</li>
                 <li><strong>Bairros e regionais.</strong> Cada alvará recebe o bairro em que cai (100% dos alvarás com localização). A regional de cada bairro é a de maior área em comum, e o valor de uma regional é a soma dos seus bairros.</li>
                 <li><strong>Ruas.</strong> O eixo de ruas do IPPUC é separado em ruas principais (hierarquias 1 a 3: estruturais, arteriais e coletoras) e ruas locais; as vias oficiais ainda não implantadas ficam de fora.</li>
               </ol>

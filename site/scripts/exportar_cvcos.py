@@ -16,7 +16,7 @@ Aba 1. O arquivo gerado não leva Indicação Fiscal, endereço nem número de a
 Uso (as bases originais não estão em nenhum repositório):
     python scripts/exportar_cvcos.py "<pasta com as bases tratadas>" "<pasta aba3_mapa do repositório oficial>"
 
-Precisa de pandas, numpy e openpyxl.
+Precisa de pandas, numpy, openpyxl, shapely e pyproj.
 """
 
 import json

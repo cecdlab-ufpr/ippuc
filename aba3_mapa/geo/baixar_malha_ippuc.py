@@ -8,7 +8,7 @@ e grava em aba3_mapa/geo/ como GeoJSON em lat/long, já simplificado para o mapa
 
 Fonte: https://ippuc.org.br/geodownloads/geo.htm (DIVISA_DE_BAIRROS, DIVISA_DE_REGIONAIS e EIXO_RUA).
 
-Uso (na pasta do projeto; precisa do pacote pyshp: pip install pyshp):
+Uso (na pasta do projeto; precisa dos pacotes pyshp e pyproj: pip install pyshp pyproj):
     python aba3_mapa/geo/baixar_malha_ippuc.py
 Depois rode preparar_dados.py para atribuir bairro e regional a cada alvará.
 """

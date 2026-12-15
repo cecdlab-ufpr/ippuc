@@ -82,7 +82,7 @@ export default function NotaTecnica() {
               O mapa mostra onde estão os alvarás comerciais (de funcionamento) de Curitiba e permite comparar o
               Setor Especial da Região Central (<strong>SERC</strong>) com o restante da cidade, com bairros, regionais e
               com cada subsetor do SERC. Faz parte do painel de monitoramento do <strong>Programa Curitiba de Volta ao
-              Centro</strong> (Lei Complementar nº 150/2025 e Decretos nº 418 a 422/2025), desenvolvido pelo CECD-LAB/UFPR
+              Centro</strong> (Lei Complementar nº 150/2025 e Decretos nº 418 a 422/2025), desenvolvido pelo CECD-Lab/UFPR
               em parceria com o Instituto de Pesquisa e Planejamento Urbano de Curitiba (IPPUC).
             </p>
             <blockquote>
@@ -100,7 +100,7 @@ export default function NotaTecnica() {
                   ['Registros', '969.517 alvarás com localização, dos quais 90.477 no SERC'],
                   ['Fonte dos dados', 'IPPUC: alvarás comerciais, lotes do SERC, perímetros oficiais e malha da cidade'],
                   ['Periodicidade de atualização', 'A cada nova extração das bases enviada pelo IPPUC'],
-                  ['Elaboração', 'CECD-LAB (Coordenadoria de Estatística e Ciência de Dados da UFPR), em parceria com o IPPUC'],
+                  ['Elaboração', 'CECD-Lab (Coordenadoria de Estatística e Ciência de Dados da UFPR), em parceria com o IPPUC'],
                 ]}
               />
             </Secao>
@@ -151,7 +151,7 @@ export default function NotaTecnica() {
                 <li><strong>SERC.</strong> Um alvará é do SERC quando aparece na base <C>alvaras_comerciais_serc</C> (ligação pelo campo <C>OBJECTID</C>).</li>
                 <li><strong>Atividade econômica.</strong> O código da atividade principal (<C>cod_ativ_principal_rev</C>) é cruzado com o dicionário CNAE. Cerca de 21% dos alvarás têm código antigo, sem correspondência na CNAE revisada, e ficam como <em>Não classificado (código antigo)</em>.</li>
                 <li><strong>Lotes do SERC.</strong> Pela Indicação Fiscal, cada alvará recebe a marcação de <strong>UIP</strong> (Unidade de Interesse de Preservação) e o <strong>subsetor</strong>. 89% dos alvarás do SERC encontram o seu lote.</li>
-                <li><strong>Coordenadas.</strong> Lotes e perímetros vêm em UTM zona 22S (SIRGAS 2000) e são convertidos para latitude e longitude. A conversão foi conferida contra as coordenadas dos alvarás (diferença mediana abaixo de 1 cm).</li>
+                <li><strong>Coordenadas.</strong> Lotes e perímetros vêm em UTM zona 22S (SIRGAS 2000) e são convertidos para latitude e longitude em WGS 84. A conversão foi conferida contra as coordenadas dos alvarás (diferença mediana abaixo de 1 cm).</li>
                 <li><strong>Bairros e regionais.</strong> Cada alvará recebe o bairro em que cai (100% dos alvarás com localização). A regional de cada bairro é a de maior área em comum, e o valor de uma regional é a soma dos seus bairros.</li>
                 <li><strong>Ruas.</strong> O eixo de ruas do IPPUC é separado em ruas principais (hierarquias 1 a 3: estruturais, arteriais e coletoras) e ruas locais; as vias oficiais ainda não implantadas ficam de fora.</li>
               </ol>
@@ -245,9 +245,9 @@ export default function NotaTecnica() {
 
             <Secao id="creditos">
               <ul>
-                <li><strong>Realização:</strong> CECD-LAB (Coordenadoria de Estatística e Ciência de Dados da UFPR), em parceria com o IPPUC.</li>
+                <li><strong>Realização:</strong> CECD-Lab (Coordenadoria de Estatística e Ciência de Dados da UFPR), em parceria com o IPPUC.</li>
                 <li><strong>Equipe:</strong> Edicleia, Gabriela, Lineu, Mateus, Vinicius e Vitor.</li>
-                <li><strong>Dados:</strong> alvarás comerciais, lotes e perímetros do SERC fornecidos pelo IPPUC (tratamento CECD-LAB).</li>
+                <li><strong>Dados:</strong> alvarás comerciais, lotes e perímetros do SERC fornecidos pelo IPPUC (tratamento CECD-Lab).</li>
                 <li><strong>Mapa:</strong> divisa de bairros, divisa de regionais e eixo de ruas do <a href="https://ippuc.org.br/geodownloads/geo.htm">IPPUC</a>.</li>
                 <li><strong>Ferramentas:</strong> Python (pandas, shapely), Next.js, React, Tailwind e MapLibre GL.</li>
                 <li><strong>Links:</strong> <a href="https://www.ippuc.org.br/">IPPUC</a> · <a href="https://hipervisor.ippuc.org.br/">Hipervisor IPPUC</a></li>
@@ -260,7 +260,7 @@ export default function NotaTecnica() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`${BASE_PATH}/logos/ippuc.svg`} alt="IPPUC" className="h-9" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${BASE_PATH}/logos/cecd.png`} alt="CECD-LAB / UFPR" className="h-12" />
+          <img src={`${BASE_PATH}/logos/cecd.png`} alt="CECD-Lab / UFPR" className="h-12" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`${BASE_PATH}/logos/ufpr.png`} alt="UFPR" className="h-12" />
         </div>

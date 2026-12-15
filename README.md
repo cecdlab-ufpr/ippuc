@@ -97,7 +97,7 @@ Só para quem tem as bases originais.
   Depois, rode a partir da raiz:
 
   ```
-  pip install -r aba3_mapa/requirements.txt pyshp mapbox-vector-tile mercantile
+  pip install -r aba3_mapa/requirements.txt pyshp pyproj mapbox-vector-tile mercantile
   python aba3_mapa/preparar_dados.py
   python aba3_next/scripts/exportar_dados.py
   python aba3_next/scripts/cortar_ruas.py

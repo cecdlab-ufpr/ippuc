@@ -8,7 +8,7 @@ Lê as bases tratadas em 03_tratados/ e gera arquivos leves em aba3_mapa/dados/:
   - subsetores_serc.geojson perímetro oficial de cada subsetor do SERC (shape serc_subsetores)
   - bairros.geojson, regionais.geojson, ruas_*.geojson  malha oficial do IPPUC (cópia de geo/)
 
-Uso (na pasta do projeto; precisa do pacote pyshp: pip install pyshp):
+Uso (na pasta do projeto; precisa dos pacotes pyshp e pyproj: pip install pyshp pyproj):
     python aba3_mapa/preparar_dados.py
 
 Perímetros do SERC: lidos de 05_shapes.zip, na raiz do projeto (shapes do IPPUC em SIRGAS 2000 / UTM 22S,
@@ -24,6 +24,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import shapely
+from pyproj import Transformer
 from shapely.geometry import mapping, shape
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -62,42 +63,14 @@ SECOES_CNAE = {
 NAO_CLASSIFICADO = "Não classificado (código antigo)"
 
 
+# SIRGAS 2000 / UTM zona 22S (sistema dos arquivos do IPPUC) -> WGS 84 em graus
+PARA_WGS84 = Transformer.from_crs("EPSG:31982", "EPSG:4326", always_xy=True)
+
+
 def utm22s_para_latlon(x, y):
-    """Converte UTM zona 22S (SIRGAS 2000 / GRS80) para latitude/longitude em graus."""
-    a, f, k0 = 6378137.0, 1 / 298.257222101, 0.9996
-    e2 = f * (2 - f)
-    ep2 = e2 / (1 - e2)
-    x = np.asarray(x, dtype=float) - 500000.0
-    y = np.asarray(y, dtype=float) - 10000000.0  # hemisfério sul
-    lon0 = np.radians(-51.0)
-
-    m = y / k0
-    mu = m / (a * (1 - e2 / 4 - 3 * e2**2 / 64 - 5 * e2**3 / 256))
-    e1 = (1 - np.sqrt(1 - e2)) / (1 + np.sqrt(1 - e2))
-    phi1 = (
-        mu
-        + (3 * e1 / 2 - 27 * e1**3 / 32) * np.sin(2 * mu)
-        + (21 * e1**2 / 16 - 55 * e1**4 / 32) * np.sin(4 * mu)
-        + (151 * e1**3 / 96) * np.sin(6 * mu)
-        + (1097 * e1**4 / 512) * np.sin(8 * mu)
-    )
-    n1 = a / np.sqrt(1 - e2 * np.sin(phi1) ** 2)
-    t1 = np.tan(phi1) ** 2
-    c1 = ep2 * np.cos(phi1) ** 2
-    r1 = a * (1 - e2) / (1 - e2 * np.sin(phi1) ** 2) ** 1.5
-    d = x / (n1 * k0)
-
-    lat = phi1 - (n1 * np.tan(phi1) / r1) * (
-        d**2 / 2
-        - (5 + 3 * t1 + 10 * c1 - 4 * c1**2 - 9 * ep2) * d**4 / 24
-        + (61 + 90 * t1 + 298 * c1 + 45 * t1**2 - 252 * ep2 - 3 * c1**2) * d**6 / 720
-    )
-    lon = lon0 + (
-        d
-        - (1 + 2 * t1 + c1) * d**3 / 6
-        + (5 - 2 * c1 + 28 * t1 - 3 * c1**2 + 8 * ep2 + 24 * t1**2) * d**5 / 120
-    ) / np.cos(phi1)
-    return np.degrees(lat), np.degrees(lon)
+    """Converte UTM zona 22S (SIRGAS 2000) para latitude/longitude em graus (WGS 84)."""
+    lon, lat = PARA_WGS84.transform(np.asarray(x, dtype=float), np.asarray(y, dtype=float))
+    return lat, lon
 
 
 def normalizar_if(serie):

@@ -61,7 +61,7 @@ painel (`aba3_mapa/dados/`). Ele deve ser executado de novo sempre que as bases 
 5. **Lotes do SERC.** Pela Indicação Fiscal, cada alvará recebe a marcação de **UIP** (Unidade de
    Interesse de Preservação) e o **subsetor** do SERC. 89% dos alvarás do SERC encontram o seu lote.
 6. **Coordenadas dos lotes.** Os lotes vêm em UTM zona 22S (SIRGAS 2000) e são convertidos para
-   latitude/longitude. A conversão foi conferida contra as coordenadas dos alvarás (diferença mediana
+   latitude/longitude em WGS 84. A conversão foi conferida contra as coordenadas dos alvarás (diferença mediana
    abaixo de 1 cm).
 7. **Perímetro do SERC.** Polígono oficial do IPPUC (shape `serc_limites`, em `05_shapes.zip`),
    convertido de UTM para latitude/longitude. Tem 5,18 km² e contém 100% dos alvarás marcados como SERC.

@@ -9,7 +9,7 @@ SECOES = [
     ("sobre", "Sobre o painel", """
 ## Sobre o painel
 
-O **Painel Curitiba de Volta ao Centro** é desenvolvido pelo CECD-LAB/UFPR em parceria com o
+O **Painel Curitiba de Volta ao Centro** é desenvolvido pelo CECD-Lab/UFPR em parceria com o
 **Instituto de Pesquisa e Planejamento Urbano de Curitiba (IPPUC)**. O objetivo é facilitar a
 visualização e o monitoramento técnico do Programa Curitiba de Volta ao Centro — regulamentado pela
 Lei Complementar nº 150/2025 e pelos Decretos nº 418 a 422/2025 — e favorecer a transparência pública.
@@ -61,7 +61,7 @@ painel (`aba3_mapa/dados/`). Ele deve ser executado de novo sempre que as bases 
 5. **Lotes do SERC.** Pela Indicação Fiscal, cada alvará recebe a marcação de **UIP** (Unidade de
    Interesse de Preservação) e o **subsetor** do SERC. 89% dos alvarás do SERC encontram o seu lote.
 6. **Coordenadas dos lotes.** Os lotes vêm em UTM zona 22S (SIRGAS 2000) e são convertidos para
-   latitude/longitude. A conversão foi conferida contra as coordenadas dos alvarás (diferença mediana
+   latitude/longitude em WGS 84. A conversão foi conferida contra as coordenadas dos alvarás (diferença mediana
    abaixo de 1 cm).
 7. **Perímetro do SERC.** Polígono oficial do IPPUC (shape `serc_limites`, em `05_shapes.zip`),
    convertido de UTM para latitude/longitude. Tem 5,18 km² e contém 100% dos alvarás marcados como SERC.
@@ -208,10 +208,10 @@ aberturas de escritórios de advocacia de Curitiba no período ocorreram no SERC
     ("creditos", "Créditos", """
 ## Créditos e fontes
 
-- **Realização:** CECD-LAB – Coordenadoria de Estatística e Ciência de Dados da UFPR, em parceria com o
+- **Realização:** CECD-Lab – Coordenadoria de Estatística e Ciência de Dados da UFPR, em parceria com o
   IPPUC.
 - **Equipe:** Edicleia, Gabriela, Lineu, Mateus, Vinicius e Vitor.
-- **Dados:** alvarás comerciais e lotes do SERC fornecidos pelo IPPUC (tratamento CECD-LAB).
+- **Dados:** alvarás comerciais e lotes do SERC fornecidos pelo IPPUC (tratamento CECD-Lab).
 - **Mapa:** divisa de bairros, divisa de regionais e eixo de ruas do
   [IPPUC](https://ippuc.org.br/geodownloads/geo.htm).
 - **Ferramentas:** Python, pandas, shapely, Plotly e Dash.
