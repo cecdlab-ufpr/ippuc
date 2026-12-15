@@ -1,17 +1,30 @@
-// Cores do painel (as mesmas do app.py em Dash)
-export const COR_TITULO = '#1f2528';
-export const COR_VERDE = '#008a4f';
-export const COR_VERDE_ESCURO = '#00593a';
-export const COR_VERDE_CLARO = '#c9e5d4';
-export const COR_VERDE_TEXTO = '#3d7a5a';
-export const COR_SERC = '#1b5e9e';
-export const COR_UIP = '#d35400';
+// Cores de conteúdo do painel, tiradas das escalas do manual do IPPUC (página 03): roxo, laranja, ciano e
+// verde. As do manual que entram juntas num gráfico foram escolhidas para também se distinguirem por
+// daltônicos (por isso o verde não aparece ao lado do laranja).
+export const ROXO = '#64449b';
+export const LARANJA = '#f58323';
+export const CIANO = '#00a1a6';
+export const CIANO_CLARO = '#6ccce0';
+export const VERDE = '#06a74c';
+export const PRETO = '#231f20';
 
-// contorno de cada subsetor do SERC no mapa (fora da escala amarelo–vermelho do calor)
+export const COR_TITULO = PRETO;
+export const COR_SERC = ROXO;
+export const COR_RESTO = LARANJA;
+export const COR_CURITIBA = CIANO;
+export const COR_UIP = '#dc7526';
+
+/** Cor de cada área nos gráficos da Aba 2. */
+export const CORES_AREA: Record<string, string> = {
+  Curitiba: COR_CURITIBA, SERC: COR_SERC, 'Curitiba (sem SERC)': COR_RESTO,
+};
+
+// contorno de cada subsetor do SERC no mapa (fora da escala amarelo–vermelho do calor); são mais
+// categorias do que a paleta do manual comporta, por isso há cores fora dela
 export const CORES_SUBSETOR: Record<string, string> = {
-  'Setor Histórico de Baixa Emissão': '#6a1b9a',
+  'Setor Histórico de Baixa Emissão': '#72bf44',
   'Setor de Baixa Emissão': '#c2185b',
-  'Setor de Transição 01': '#00838f',
+  'Setor de Transição 01': '#00a1a6',
   'Setor de Transição 02': '#3949ab',
   'Setor de Transição 03': '#6d4c41',
   'Setor de Transição 04': '#546e7a',

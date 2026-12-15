@@ -26,7 +26,7 @@ export default function Pagina() {
 
 const Select = ({ valor, onChange, opcoes, rotulo, vazio }: { valor: string | null; onChange: (v: string) => void; opcoes: [string, string][]; rotulo: string; vazio?: string }) => (
   <select value={valor ?? ''} onChange={(e) => onChange(e.target.value)} aria-label={rotulo}
-          className="h-8 w-full min-w-0 border border-slate-300 bg-slate-50 px-1.5 text-xs font-semibold text-slate-800 outline-none hover:bg-slate-100 focus:border-escuro">
+          className="h-8 w-full min-w-0 border border-borda bg-slate-50 px-1.5 text-xs font-semibold text-slate-800 outline-none hover:bg-slate-100 focus:border-destaque">
     {vazio && <option value="" disabled>{vazio}</option>}
     {opcoes.map(([v, r]) => <option key={v} value={v}>{r}</option>)}
   </select>
@@ -62,23 +62,23 @@ function Painel({ dados }: { dados: Dados }) {
 
   const botao = (id: string, rotulo: string, ativo: boolean) => (
     <button key={id} type="button" aria-pressed={ativo} onClick={() => setEscolha({ ...escolha, atalho: id })}
-            className={`h-7 border px-2 text-left text-[11.5px] font-semibold transition-colors
-              ${ativo ? 'border-filete bg-filete text-escuro' : 'border-borda bg-white text-destaque hover:bg-destaque-claro'}`}>
+            className={`botao h-7 border px-2 text-left text-[12.5px] transition-colors
+              ${ativo ? 'border-destaque bg-destaque text-escuro' : 'border-borda bg-white text-destaque hover:bg-destaque-claro'}`}>
       {rotulo}
     </button>
   );
 
   return (
-    <div className="flex min-h-[calc(100dvh-66px)] flex-col desk:h-screen">
+    <div className="flex min-h-[calc(100dvh-128px)] flex-col desk:h-screen">
       <CabecalhoPagina titulo="Indicadores econômicos" nota="indicadores" subtitulo={`Alvarás comerciais emitidos até ${dataBr(dados.fim)}`} />
       <div className="flex min-h-0 flex-1 flex-col desk:flex-row">
         <button type="button" onClick={() => setFiltrosAbertos((v) => !v)} aria-expanded={filtrosAbertos}
-                className="mx-2.5 mt-2.5 flex items-center gap-2 border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-escuro desk:hidden">
+                className="mx-2.5 mt-2.5 flex items-center gap-2 border border-borda bg-white px-3.5 py-2.5 text-sm font-semibold text-escuro desk:hidden">
           Indicador e período <span className="ml-auto text-slate-500">{filtrosAbertos ? '▴' : '▾'}</span>
         </button>
 
         {/* filtros na coluna da esquerda, na ordem do painel original: indicador, linha, marco e período */}
-        <aside className={`${filtrosAbertos ? 'block' : 'hidden'} mx-2.5 border border-t-0 border-slate-200 bg-white px-4 pb-3
+        <aside className={`${filtrosAbertos ? 'block' : 'hidden'} mx-2.5 border border-t-0 border-borda bg-white px-4 pb-3
                            desk:mx-0 desk:w-[288px] desk:flex-none desk:overflow-y-auto desk:border-y-0 desk:border-l-0 ${recolhido ? 'desk:hidden' : 'desk:block'}`}>
           <div className="flex items-center justify-between border-b border-linha py-3">
             <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Filtros</span>
@@ -105,7 +105,7 @@ function Painel({ dados }: { dados: Dados }) {
               {botao(`antes_${marco}`, 'Antes do marco', atalho.startsWith('antes_'))}
               {botao(`depois_${marco}`, 'Depois do marco', atalho.startsWith('depois_'))}
               <select value={ano} onChange={(e) => setEscolha({ ...escolha, atalho: `ano_${e.target.value}` })} aria-label="Um ano"
-                      className={`col-span-2 h-7 border px-1 text-[11.5px] font-semibold outline-none ${ano ? 'border-filete bg-filete text-escuro' : 'border-borda bg-white text-destaque hover:bg-destaque-claro'}`}>
+                      className={`botao col-span-2 h-7 border px-1 text-[12.5px] outline-none ${ano ? 'border-destaque bg-destaque text-escuro' : 'border-borda bg-white text-destaque hover:bg-destaque-claro'}`}>
                 <option value="" disabled>Um ano</option>
                 {anos.map((a) => <option key={a} value={a}>{a}</option>)}
               </select>
@@ -115,7 +115,7 @@ function Painel({ dados }: { dados: Dados }) {
         </aside>
         {recolhido && (
           <button type="button" onClick={() => setRecolhido(false)} title="Mostrar os filtros"
-                  className="hidden w-9 flex-none flex-col items-center gap-2 border-r border-slate-200 bg-white pt-3 text-xs font-semibold text-slate-600 hover:text-escuro desk:flex">
+                  className="hidden w-9 flex-none flex-col items-center gap-2 border-r border-borda bg-white pt-3 text-xs font-semibold text-slate-600 hover:text-escuro desk:flex">
             <span aria-hidden>›</span>
             <span style={{ writingMode: 'vertical-rl' }} className="uppercase tracking-[0.12em]">Filtros</span>
           </button>
@@ -166,7 +166,7 @@ function Corpo({ dados, indicador, linha, periodo, marco }: { dados: Dados; indi
   return (
     <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5 p-2.5 desk:overflow-y-auto desk:px-3.5 desk:py-3">
       <div className="flex items-start gap-2">
-        <h2 className="text-[15px] font-bold leading-snug text-escuro">{indicador} · {ind.nome}</h2>
+        <h2 className="titulo-cond !text-[19px]">{indicador} · {ind.nome}</h2>
         <Info titulo="Como o indicador é calculado">
           <p>{ind.formula || SEM_FORMULA}</p>
           <p className="text-suave">Tipo: {{ contagem: 'contagem (soma dos meses)', razao: 'razão (soma dos numeradores ÷ soma dos denominadores)', sobrevivencia: 'sobrevivência', permanencia: 'permanência a partir do marco' }[tipo]}</p>
@@ -174,11 +174,11 @@ function Corpo({ dados, indicador, linha, periodo, marco }: { dados: Dados; indi
       </div>
       <div className={`grid gap-2.5 ${resumo.length > 1 ? 'sm:grid-cols-3' : 'sm:grid-cols-1 sm:max-w-sm'}`}>
         {resumo.map(([area, valor, sub]) => (
-          <div key={area} className="border border-slate-200 border-t-[3px] bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.06)]" style={{ borderTopColor: dados.cor(area) }}>
-            <div className="flex items-center gap-1.5 text-[12px] font-semibold text-tinta">
+          <div key={area} className="border border-borda bg-white px-3 py-2">
+            <div className="numero text-[34px]">{valor}</div>
+            <div className="rotulo-numero mb-0.5 mt-0.5 flex items-center gap-1.5 !text-[12px]">
               <span className="inline-block h-2.5 w-2.5" style={{ background: dados.cor(area) }} />{area}
             </div>
-            <div className="text-[24px] font-bold leading-tight tabular-nums text-escuro">{valor}</div>
             <div className="text-[11px] leading-snug text-suave">{sub}</div>
           </div>
         ))}
@@ -220,8 +220,9 @@ function Observacoes({ dados, pontos, aviso, tipo }: { dados: Dados; pontos: Map
   } else if (pontos && inteiros >= 2) como = `Com menos de ${2 * j} meses inteiros no período: a maior mudança de um mês para o seguinte.`;
   if (como && tipo !== 'permanencia') como += ' Os meses incompletos ficam de fora.';
   return (
-    <section className="border border-slate-200 border-t-[3px] border-t-destaque bg-white px-3.5 py-3 text-[12.5px] shadow-[0_1px_2px_rgba(15,23,42,0.06)]">
-      <h2 className="mb-1.5 text-[14px] font-bold text-escuro">Observações</h2>
+    <section className="border border-borda bg-white text-[12.5px]">
+      <div className="barra-titulo"><h2>Observações</h2></div>
+      <div className="px-3.5 py-3">
       {!pontos ? <p className="text-suave">{aviso}</p> : !como ? <p className="text-suave">Poucos meses inteiros no período para apontar mudanças.</p> : (
         <>
           <p className="mb-2 text-[11.5px] leading-snug text-suave">{como}</p>
@@ -240,6 +241,7 @@ function Observacoes({ dados, pontos, aviso, tipo }: { dados: Dados; pontos: Map
           })}
         </>
       )}
+      </div>
     </section>
   );
 }
@@ -270,13 +272,15 @@ function NotasDoPeriodo({ dados, indicador, linha, periodo, marco }: Props) {
   if (periodo.disponivel && periodo.p1 === dados.fim && !ultimo.completo_nos_dados)
     itens.push(`O último mês (${mesBr(ultimo.mes)}) vai só até ${dataBr(dados.fim)}, a última data dos dados.`);
   return (
-    <section className="flex-none border border-slate-200 bg-white px-3.5 py-2.5 text-[12px] leading-relaxed text-texto">
-      <h2 className="text-[13px] font-semibold text-escuro">Notas do período</h2>
+    <section className="flex-none border border-borda bg-white text-[12px] leading-relaxed text-texto">
+      <div className="barra-titulo"><h2>Notas do período</h2></div>
+      <div className="px-3.5 py-2.5">
       {itens.length > 0 && <ul className="list-disc pl-5">{itens.map((t, i) => <li key={i}>{t}</li>)}</ul>}
       <p className="text-suave">
         A fórmula e as notas completas de cada indicador estão na{' '}
         <Link href="/notas/#indicadores-lista" className="font-semibold text-destaque hover:underline">nota técnica</Link>.
       </p>
+      </div>
     </section>
   );
 }

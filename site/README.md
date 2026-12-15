@@ -18,7 +18,20 @@ Instituto de Pesquisa e Planejamento Urbano de Curitiba (IPPUC). Equipe: Ediclei
 Mateus, Vinicius e Vitor. O painel em Python e o preparo das bases estão nas outras pastas deste
 repositório. Esta versão refaz as Abas 1 e 2 em Next.js,
 a partir dos mesmos dados tratados e com as mesmas regras de cálculo, para que o painel inteiro rode no
-navegador, sem servidor, e fique com a identidade visual da página inicial e do mapa.
+navegador, sem servidor, e fique com a mesma identidade visual em todas as páginas.
+
+## Identidade visual
+
+O site segue o "Padrão gráfico para desenvolvimento de dashboards" do IPPUC:
+
+- **Estrutura:** barras superior e inferior e título do mapa em `#00A859`; barra dos títulos em `#727376`, com
+  detalhe e molduras em `#BDBFC1`; fundo do mapa em `#CFDAD6`. Ficam em `tailwind.config.ts` e `src/app/globals.css`.
+- **Gráficos:** escalas roxa, laranja, ciano e verde do manual, em `src/lib/cores.ts`. Verde e laranja não entram
+  juntos num gráfico, porque quase não se distinguem por daltônicos. O mapa de calor mantém a escala do amarelo ao
+  vermelho, e parte dos subsetores usa cores fora do manual, que não tem tons suficientes.
+- **Fontes:** o manual pede Helvetica LT Std, que é paga. O site usa a da máquina, se houver, e Helvetica/Arial nos
+  textos, Roboto Condensed nos títulos, Anton nos números e Archivo Black nos rótulos.
+- **Logos:** `public/logos/`, extraídas em vetor do PDF do manual.
 
 ## Rodar
 
@@ -49,7 +62,8 @@ Para atualizar, a partir dos dados já atualizados nas outras pastas (os comando
 ## Onde está cada coisa
 
 - `src/app/` – uma pasta por página (`descritiva`, `indicadores`, `mapa`, `notas`) e a página inicial
-- `src/components/Cabecalho.tsx` – cabeçalho verde com as abas e a logo, comum a todas as páginas
+- `src/components/Cabecalho.tsx` – barra verde com o título e as logos, e a faixa das abas, comuns a todas as páginas
+- `src/components/Rodape.tsx` – barra verde com a fonte dos dados de cada aba
 - `src/components/Quadro.tsx` – quadro, cartões, botões de alternar, dica (ⓘ) e botão "Dados" (tabela e CSV)
 - `src/components/Graficos.tsx` – gráficos em SVG (colunas, barras, linhas e halteres)
 - `src/components/Controles.tsx` – filtros da barra lateral (faixa de anos, seleção múltipla, opções)

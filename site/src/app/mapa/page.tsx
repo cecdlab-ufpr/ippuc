@@ -8,7 +8,7 @@
 import dynamic from 'next/dynamic';
 import { BotaoNota } from '../../components/Quadro';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FaixaAnos, Filtro, Marcar, MultiSelect, Opcoes, PontoCvco } from '../../components/Controles';
+import { BuscaLocal, FaixaAnos, Filtro, Marcar, MultiSelect, Opcoes, PontoCvco } from '../../components/Controles';
 import {
   CIDADE_TODA, contarPorLocal, filtrosPadrao, fmt, INDICADORES, mascaraBase, nomeNegocio, PADRAO_TIPOS_LOCAL, pct, valorDoLocal,
   type Contagens, type Filtros, type Indicador,
@@ -25,6 +25,8 @@ const GUARDA = 'aba3-estado'; // filtros e quadros mantidos ao recarregar a pág
 const MAX_QUADROS = 6;
 const TODOS_CVCO = GRUPOS_CVCO.map((_, i) => i);
 const TIPOS_LOCAL = ['local', 'apoio', 'remoto'];
+// nome do local na busca: "Regional" fica, porque há regionais e bairros com o mesmo nome
+const nomeLocal = (l: string) => l.replace(/^Bairro · /, '');
 const maiuscula = (t: string) => t.charAt(0) + t.slice(1).toLowerCase();
 // locais sugeridos ao acrescentar um quadro (o primeiro que ainda não estiver aberto)
 const SUGESTOES = [CIDADE_TODA, 'SERC', 'Regional · Matriz', 'Bairro · Centro', 'Bairro · Batel', 'Bairro · Água Verde', 'Restante da cidade'];
@@ -238,15 +240,15 @@ function Painel({ base, malha }: { base: Base; malha: Malha }) {
   const opcoesPerimetro = [
     { valor: 'serc', rotulo: 'SERC', cor: COR_SERC, dica: 'Setor Especial da Região Central (perímetro oficial do IPPUC)' },
     ...subsetores.map((s) => ({ valor: `sub:${s.nome}`, rotulo: s.sigla!, cor: CORES_SUBSETOR[s.nome] ?? '#555', dica: `${s.nome} (perímetro oficial do IPPUC)` })),
-    { valor: 'regionais', rotulo: 'Regionais', cor: '#5f6d66', dica: 'Divisa das 10 administrações regionais (IPPUC)' },
+    { valor: 'regionais', rotulo: 'Regionais', cor: '#727376', dica: 'Divisa das 10 administrações regionais (IPPUC)' },
   ];
   const layout = arranjo(quadros.length);
 
   return (
-    <div className="flex min-h-[calc(100dvh-66px)] flex-col desk:h-screen">
+    <div className="flex min-h-[calc(100dvh-128px)] flex-col desk:h-screen">
       {/* cabeçalho */}
-      <header className="flex flex-none flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-borda bg-white px-3.5 py-2.5 text-escuro desk:h-[54px] desk:flex-nowrap desk:gap-3 desk:px-5 desk:py-0">
-        <div className="flex-auto text-base font-bold tracking-tight desk:flex-none desk:text-lg">Mapa interativo</div>
+      <header className="flex flex-none flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-borda bg-white px-3.5 py-2.5 text-escuro desk:h-[46px] desk:flex-nowrap desk:gap-3 desk:px-5 desk:py-0">
+        <h1 className="titulo-cond flex-auto desk:flex-none !text-[21px]">Mapa interativo</h1>
         <div className="order-3 w-full text-xs text-suave desk:order-none desk:hidden desk:w-auto desk:text-[13px] xl:block">
           {{ calor: 'Alvarás comerciais de Curitiba', cvco: 'Obras concluídas (CVCO) em Curitiba', ambos: 'Alvarás comerciais e obras concluídas (CVCO) de Curitiba' }[visao]}
         </div>
@@ -255,8 +257,8 @@ function Painel({ base, malha }: { base: Base; malha: Malha }) {
           <div className="flex gap-1" role="group" aria-label="O que mostrar no mapa">
             {VISOES.map(([v, rotulo, dica]) => (
               <button key={v} type="button" title={dica} aria-pressed={visao === v} onClick={() => setVisao(v)}
-                      className={`h-7 whitespace-nowrap border px-2.5 text-[13px] font-semibold transition-colors
-                        ${visao === v ? 'border-filete bg-filete text-escuro' : 'border-borda bg-white text-destaque hover:bg-destaque-claro'}`}>
+                      className={`botao h-7 whitespace-nowrap border px-2.5 text-[13px] transition-colors
+                        ${visao === v ? 'border-destaque bg-destaque text-escuro' : 'border-borda bg-white text-destaque hover:bg-destaque-claro'}`}>
                 {rotulo}
               </button>
             ))}
@@ -271,8 +273,8 @@ function Painel({ base, malha }: { base: Base; malha: Malha }) {
                 type="button"
                 aria-pressed={quadros.length === n}
                 onClick={() => mudarQuantidade(n)}
-                className={`h-7 min-w-7 border px-2 text-[13px] font-semibold tabular-nums transition-colors
-                  ${quadros.length === n ? 'border-filete bg-filete text-escuro' : 'border-borda bg-white text-destaque hover:bg-destaque-claro'}`}
+                className={`botao h-7 min-w-7 border px-2 text-[13px] tabular-nums transition-colors
+                  ${quadros.length === n ? 'border-destaque bg-destaque text-escuro' : 'border-borda bg-white text-destaque hover:bg-destaque-claro'}`}
               >
                 {n}
               </button>
@@ -287,17 +289,17 @@ function Painel({ base, malha }: { base: Base; malha: Malha }) {
         <button
           type="button"
           onClick={() => setFiltrosAbertos((v) => !v)}
-          className={`mx-2.5 mt-2.5 flex items-center gap-2 border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-escuro desk:hidden
+          className={`mx-2.5 mt-2.5 flex items-center gap-2 border border-borda bg-white px-3.5 py-2.5 text-sm font-semibold text-escuro desk:hidden
                       ${filtrosAbertos ? 'border-b-linha' : ''}`}
         >
           Filtros e perímetros
-          {ativos > 0 && <span className="bg-escuro px-1.5 text-[10px] font-bold leading-4 text-white">{ativos}</span>}
+          {ativos > 0 && <span className="bg-destaque px-1.5 text-[10px] font-bold leading-4 text-escuro">{ativos}</span>}
           <span className="ml-auto text-slate-500">{filtrosAbertos ? '▴' : '▾'}</span>
         </button>
 
         {/* filtros */}
         <aside
-          className={`${filtrosAbertos ? 'block' : 'hidden'} mx-2.5 border border-t-0 border-slate-200 bg-white px-4 pb-3
+          className={`${filtrosAbertos ? 'block' : 'hidden'} mx-2.5 border border-t-0 border-borda bg-white px-4 pb-3
                       desk:mx-0 desk:w-[288px] desk:flex-none desk:overflow-y-auto desk:overflow-x-hidden desk:border-y-0 desk:border-l-0
                       ${recolhido ? 'desk:hidden' : 'desk:block'}`}
         >
@@ -306,7 +308,7 @@ function Painel({ base, malha }: { base: Base; malha: Malha }) {
             <div className="flex items-center gap-3">
               {ativos > 0 && (
                 <button type="button" onClick={limpar} title="Voltar todos os filtros ao padrão"
-                        className="text-[11px] font-semibold text-red-600 hover:underline">
+                        className="text-[11px] font-semibold text-critico hover:underline">
                   Limpar filtros
                 </button>
               )}
@@ -385,7 +387,7 @@ function Painel({ base, malha }: { base: Base; malha: Malha }) {
                 className="flex w-full items-center gap-1.5 border-b border-linha py-3 text-left text-xs font-semibold text-escuro hover:text-destaque"
               >
                 {maisAberto ? 'Menos filtros' : 'Mais filtros'}
-                {maisAtivos > 0 && <span className="bg-escuro px-1.5 text-[10px] font-bold leading-4 text-white">{maisAtivos}</span>}
+                {maisAtivos > 0 && <span className="bg-destaque px-1.5 text-[10px] font-bold leading-4 text-escuro">{maisAtivos}</span>}
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"
                      className={`ml-auto text-slate-500 transition-transform ${maisAberto ? 'rotate-180' : ''}`}>
                   <path d="m4 6 4 4 4-4" />
@@ -433,11 +435,11 @@ function Painel({ base, malha }: { base: Base; malha: Malha }) {
             type="button"
             onClick={() => setRecolhido(false)}
             title="Mostrar os filtros"
-            className="hidden w-9 flex-none flex-col items-center gap-2 border-r border-slate-200 bg-white pt-3 text-xs font-semibold text-slate-600 hover:text-escuro desk:flex"
+            className="hidden w-9 flex-none flex-col items-center gap-2 border-r border-borda bg-white pt-3 text-xs font-semibold text-slate-600 hover:text-escuro desk:flex"
           >
             <span aria-hidden>›</span>
             <span style={{ writingMode: 'vertical-rl' }} className="uppercase tracking-[0.12em]">Filtros</span>
-            {ativos > 0 && <span className="bg-escuro px-1.5 text-[10px] font-bold leading-4 text-white">{ativos}</span>}
+            {ativos > 0 && <span className="bg-destaque px-1.5 text-[10px] font-bold leading-4 text-escuro">{ativos}</span>}
           </button>
         )}
 
@@ -455,38 +457,27 @@ function Painel({ base, malha }: { base: Base; malha: Malha }) {
             const oQue = mostrarCalor ? `${INDICADORES[filtros.indicador]} · ${periodoTxt}` : `Obras concluídas · ${anos}`;
             const unidade = mostrarCalor ? 'alvarás' : 'CVCOs';
             return (
-              <section key={q.id} className={`flex h-[70vh] min-h-[360px] min-w-0 flex-col overflow-hidden border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] desk:h-auto desk:min-h-0 ${layout.spans[i]}`}>
-                <div className="flex flex-none items-center gap-2 border-b border-linha px-2.5 py-1.5">
-                  <select
-                    value={q.regiao}
-                    onChange={(e) => mudarQuadro(q.id, { regiao: e.target.value })}
-                    aria-label="Local do mapa"
-                    className="h-7 min-w-0 max-w-[60%] flex-shrink border border-slate-300 bg-slate-50 px-1.5 text-xs font-semibold text-slate-800 outline-none hover:bg-slate-100 focus:border-escuro"
-                  >
-                    {grupos.map((g) => (
-                      <optgroup key={g.rotulo} label={g.rotulo}>
-                        {g.locais.map((l) => (
-                          <option key={l} value={l}>{l.replace(/^(SERC|Regional|Bairro) · /, (m) => (m.startsWith('SERC') ? 'SERC · ' : ''))}</option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
+              <section key={q.id} className={`flex h-[70vh] min-h-[360px] min-w-0 flex-col overflow-hidden border border-borda bg-white desk:h-auto desk:min-h-0 ${layout.spans[i]}`}>
+                <div className="barra-titulo central flex-none">
+                  <h2 className={quadros.length > 2 ? 'sr-only' : 'flex-none !text-[19px]'}>Mapa{quadros.length === 1 && <span className="hidden desk:inline"> de Curitiba</span>}</h2>
+                  <BuscaLocal grupos={grupos} valor={q.regiao} onChange={(regiao) => mudarQuadro(q.id, { regiao })} rotulo={nomeLocal}
+                              className="w-60 max-w-[60%] flex-shrink" />
                   <div
-                    className="flex-none whitespace-nowrap text-xs text-suave"
+                    className="flex-none whitespace-nowrap text-sm font-bold text-white"
                     title={valor == null ? undefined : `${oQue}: ${fmt(valor)} ${unidade} neste local, ${pct(total ? valor / total : null)} do total de Curitiba`}
                   >
-                    <b className="text-[14px] font-semibold tabular-nums text-texto">{valor == null ? '…' : fmt(valor)}</b>
+                    <b className="font-ultra text-[20px] font-normal">{valor == null ? '…' : fmt(valor)}</b>
                     {!mostrarCalor && <span className="ml-1">CVCOs</span>}
-                    {q.regiao !== CIDADE_TODA && valor != null && <span className="ml-1.5 font-semibold text-destaque">{pct(total ? valor / total : null)}</span>}
+                    {q.regiao !== CIDADE_TODA && valor != null && <span className="ml-1.5">{pct(total ? valor / total : null)}</span>}
                   </div>
                   <div className="ml-auto flex flex-none items-center gap-1">
                     <button type="button" title="Enquadrar o local" onClick={() => mudarQuadro(q.id, { enquadrar: Date.now() })}
-                            className="grid h-7 w-7 place-items-center rounded-md text-suave hover:bg-destaque-claro hover:text-escuro">
+                            className="grid h-7 w-7 place-items-center text-white hover:bg-destaque-claro hover:text-escuro">
                       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9" /></svg>
                     </button>
                     {quadros.length > 1 && (
                       <button type="button" title="Fechar este mapa" onClick={() => setQuadros((qs) => qs.filter((x) => x.id !== q.id))}
-                              className="grid h-7 w-7 place-items-center rounded-md text-lg leading-none text-suave hover:bg-destaque-claro hover:text-escuro">
+                              className="grid h-7 w-7 place-items-center text-lg leading-none text-white hover:bg-destaque-claro hover:text-escuro">
                         ×
                       </button>
                     )}
@@ -516,7 +507,7 @@ function PeriodoDoMapa({ valor: [a, b], vinculado, onChange, onVincular }: {
 }) {
   const ano = (rotulo: string, v: number, mudar: (n: number) => void) => (
     <select value={v} aria-label={rotulo} onChange={(e) => mudar(+e.target.value)}
-            className="h-6 border-0 bg-transparent text-[11.5px] font-semibold tabular-nums text-slate-800 outline-none hover:bg-slate-100 focus-visible:ring-1 focus-visible:ring-escuro">
+            className="h-6 border-0 bg-transparent text-[11.5px] font-semibold tabular-nums text-slate-800 outline-none hover:bg-slate-100 focus-visible:ring-1 focus-visible:ring-destaque">
       {TODOS_OS_ANOS.map((x) => <option key={x} value={x}>{x}</option>)}
     </select>
   );
@@ -524,7 +515,7 @@ function PeriodoDoMapa({ valor: [a, b], vinculado, onChange, onVincular }: {
   return (
     <div className="absolute left-2 top-2 z-[5] flex items-center border border-borda bg-white/90 shadow-sm">
       <button type="button" onClick={onVincular} aria-pressed={vinculado} aria-label="Vincular o período de todos os mapas" title={dica}
-              className={`grid h-6 w-6 place-items-center border-r border-borda ${vinculado ? 'bg-filete text-escuro' : 'text-slate-500 hover:bg-destaque-claro hover:text-escuro'}`}>
+              className={`grid h-6 w-6 place-items-center border-r border-borda ${vinculado ? 'bg-destaque text-escuro' : 'text-slate-500 hover:bg-destaque-claro hover:text-escuro'}`}>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
           <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
           {!vinculado && <path d="M4 4l16 16" />}

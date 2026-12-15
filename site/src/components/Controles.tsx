@@ -6,7 +6,8 @@
 //
 // Valor da seleção múltipla: [] = todas as opções (sem recorte); [NENHUM] = nenhuma; senão, as escolhidas.
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { CORES_CVCO } from '../lib/cvco';
 
 export const NENHUM = '__NONE__';
@@ -19,7 +20,7 @@ export function Filtro({ titulo, extra, children }: { titulo: ReactNode; extra?:
   return (
     <div className="border-b border-linha py-3">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-tinta">{titulo}</div>
+        <div className="flex items-center gap-1.5 text-xs font-bold text-escuro">{titulo}</div>
         {extra}
       </div>
       {children}
@@ -32,7 +33,7 @@ function Marca({ marcado, redonda }: { marcado: boolean; redonda?: boolean }) {
     <span
       aria-hidden
       className={`grid h-3.5 w-3.5 flex-none place-items-center border transition-colors
-        ${marcado ? 'border-escuro bg-escuro text-white' : 'border-slate-300 bg-white'}`}
+        ${marcado ? 'border-destaque bg-destaque text-escuro' : 'border-borda bg-white'}`}
     >
       {marcado &&
         (redonda ? (
@@ -47,7 +48,7 @@ function Marca({ marcado, redonda }: { marcado: boolean; redonda?: boolean }) {
 }
 
 const Contador = ({ n, aviso }: { n: number; aviso?: boolean }) => (
-  <span className={`px-1.5 text-[10px] font-bold leading-4 text-white ${aviso ? 'bg-amber-500' : 'bg-escuro'}`}>{n}</span>
+  <span className={`px-1.5 text-[10px] font-bold leading-4 text-escuro ${aviso ? 'bg-atencao' : 'bg-destaque'}`}>{n}</span>
 );
 
 const Seta = ({ aberto }: { aberto: boolean }) => (
@@ -140,16 +141,16 @@ export function MultiSelect({
           onClick={() => setAberto((a) => !a)}
           aria-expanded={aberto}
           className={`flex w-full items-center justify-between border px-2.5 py-1.5 text-left text-xs font-medium transition-colors
-            ${aberto ? 'border-escuro bg-destaque-claro text-escuro'
-              : vazio ? 'border-amber-300 bg-amber-50/70 text-amber-900'
-              : 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'}`}
+            ${aberto ? 'border-destaque bg-destaque-claro text-escuro'
+              : vazio ? 'border-atencao bg-amber-50/70 text-amber-900'
+              : 'border-borda bg-slate-50 text-slate-800 hover:bg-slate-100'}`}
         >
           <span className="truncate pr-2">{texto}</span>
           <Seta aberto={aberto} />
         </button>
 
         {aberto && (
-          <div className="absolute left-0 right-0 top-full z-40 mt-1 min-w-[240px] space-y-2 border border-slate-300 bg-white p-2 shadow-2xl">
+          <div className="absolute left-0 right-0 top-full z-40 mt-1 min-w-[240px] space-y-2 border border-borda bg-white p-2 shadow-2xl">
             {comBusca && (
               <div className="relative">
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"
@@ -161,7 +162,7 @@ export function MultiSelect({
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                   placeholder={`Buscar ${titulo.toLowerCase()}…`}
-                  className="w-full border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-xs text-slate-800 outline-none focus:ring-2 focus:ring-escuro"
+                  className="w-full border border-borda bg-slate-50 py-1.5 pl-8 pr-7 text-xs text-slate-800 outline-none focus:ring-2 focus:ring-destaque"
                 />
                 {busca && (
                   <button type="button" aria-label="Limpar busca" onClick={() => setBusca('')}
@@ -173,7 +174,7 @@ export function MultiSelect({
             )}
             <div className="flex items-center justify-between border-b border-slate-100 px-1 pb-1 text-[11px] font-bold">
               <button type="button" onClick={() => onChange([])} className="text-escuro hover:underline">Selecionar Todos</button>
-              <button type="button" onClick={() => onChange([NENHUM])} className="text-red-600 hover:underline">Desmarcar Todos</button>
+              <button type="button" onClick={() => onChange([NENHUM])} className="text-critico hover:underline">Desmarcar Todos</button>
             </div>
             <div className="max-h-56 space-y-0.5 overflow-y-auto pr-1">
               {filtradas.map((o) => {
@@ -204,6 +205,125 @@ export function MultiSelect({
   );
 }
 
+/**
+ * Escolha de um local com busca: a pessoa digita parte do nome (sem precisar de acento) ou abre a lista,
+ * separada por grupo. Setas, Enter e Esc funcionam; sair sem escolher mantém o local que estava.
+ * A lista é desenhada direto na página (portal), porque o quadro do mapa corta o que passa dele.
+ */
+export function BuscaLocal({
+  grupos, valor, onChange, rotulo, className = '',
+}: { grupos: { rotulo: string; locais: string[] }[]; valor: string; onChange: (v: string) => void; rotulo: (l: string) => string; className?: string }) {
+  const [aberto, setAberto] = useState(false);
+  const [busca, setBusca] = useState('');
+  const [ativo, setAtivo] = useState(0);
+  const caixa = useRef<HTMLDivElement>(null);
+  const campo = useRef<HTMLInputElement>(null);
+  const lista = useRef<HTMLDivElement>(null);
+  const id = useId();
+
+  // cada palavra digitada precisa aparecer no nome ou no grupo ("bairro centro", "regional matriz");
+  // dentro do grupo, os nomes que começam com o texto vêm primeiro
+  const achados = useMemo(() => {
+    const b = semAcento(busca.trim()), palavras = b.split(/\s+/).filter(Boolean);
+    return grupos
+      .map((g) => ({
+        rotulo: g.rotulo,
+        locais: g.locais
+          .filter((l) => { const t = semAcento(`${g.rotulo} ${l} ${rotulo(l)}`); return palavras.every((p) => t.includes(p)); })
+          .sort((x, y) => (b ? +semAcento(rotulo(y)).startsWith(b) - +semAcento(rotulo(x)).startsWith(b) : 0)),
+      }))
+      .filter((g) => g.locais.length);
+  }, [grupos, busca, rotulo]);
+  const todos = achados.flatMap((g) => g.locais);
+
+  const abrir = () => {
+    if (aberto) return;
+    setBusca('');
+    setAtivo(Math.max(0, grupos.flatMap((g) => g.locais).indexOf(valor)));
+    setAberto(true);
+  };
+  const fechar = () => { setAberto(false); setBusca(''); };
+  const escolher = (l: string) => { onChange(l); fechar(); campo.current?.blur(); };
+
+  // posição da lista: embaixo do campo, ou em cima quando não cabe
+  useLayoutEffect(() => {
+    if (!aberto) return;
+    const posicionar = () => {
+      const c = lista.current, r = caixa.current?.getBoundingClientRect();
+      if (!c || !r) return;
+      const M = 8, vw = document.documentElement.clientWidth, abaixo = window.innerHeight - r.bottom - M, acima = r.top - M;
+      const embaixo = abaixo >= 220 || abaixo >= acima;
+      c.style.width = `${Math.min(Math.max(r.width, 260), vw - 2 * M)}px`;
+      c.style.maxHeight = `${Math.min(340, embaixo ? abaixo : acima)}px`;
+      c.style.left = `${Math.max(M, Math.min(r.left, vw - c.offsetWidth - M))}px`;
+      c.style.top = embaixo ? `${r.bottom + 2}px` : 'auto';
+      c.style.bottom = embaixo ? 'auto' : `${window.innerHeight - r.top + 2}px`;
+    };
+    posicionar();
+    const fora = (e: PointerEvent) => !caixa.current?.contains(e.target as Node) && !lista.current?.contains(e.target as Node) && fechar();
+    window.addEventListener('resize', posicionar);
+    window.addEventListener('scroll', posicionar, true);
+    document.addEventListener('pointerdown', fora);
+    return () => {
+      window.removeEventListener('resize', posicionar);
+      window.removeEventListener('scroll', posicionar, true);
+      document.removeEventListener('pointerdown', fora);
+    };
+  }, [aberto]);
+  // a opção ativa fica sempre à vista
+  useEffect(() => {
+    if (aberto) lista.current?.querySelector('[data-ativo]')?.scrollIntoView({ block: 'nearest' });
+  }, [aberto, ativo, busca]);
+
+  const tecla = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!aberto) abrir();
+      else if (todos.length) setAtivo((ativo + (e.key === 'ArrowDown' ? 1 : -1) + todos.length) % todos.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!aberto) abrir();
+      else if (todos[ativo]) escolher(todos[ativo]);
+    } else if (e.key === 'Escape') { fechar(); campo.current?.blur(); } else if (e.key === 'Tab') fechar();
+  };
+
+  return (
+    <div ref={caixa} className={`relative min-w-0 ${className}`}>
+      <input
+        ref={campo} type="text" role="combobox" aria-label="Local do mapa" aria-expanded={aberto} aria-controls={id}
+        aria-autocomplete="list" aria-activedescendant={aberto && todos[ativo] ? `${id}-${ativo}` : undefined}
+        autoComplete="off" spellCheck={false} title={aberto ? undefined : `${rotulo(valor)} (clique para digitar outro local)`}
+        value={aberto ? busca : rotulo(valor)} placeholder="Digite um bairro, regional…"
+        onFocus={abrir} onClick={abrir} onKeyDown={tecla}
+        onChange={(e) => { setAberto(true); setBusca(e.target.value); setAtivo(0); }}
+        className="h-7 w-full min-w-0 truncate border border-white bg-white pl-2 pr-6 text-[16px] font-semibold text-escuro desk:text-xs outline-none placeholder:font-normal placeholder:text-suave focus:ring-2 focus:ring-escuro"
+      />
+      <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2"><Seta aberto={aberto} /></span>
+      {aberto && createPortal(
+        <div ref={lista} id={id} role="listbox" aria-label="Locais" className="fixed z-[200] overflow-y-auto border border-borda bg-white py-1 shadow-2xl">
+          {achados.map((g) => (
+            <div key={g.rotulo} role="group" aria-label={g.rotulo}>
+              <div className="px-2.5 pb-0.5 pt-1.5 font-negra text-[10px] uppercase text-suave">{g.rotulo}</div>
+              {g.locais.map((l) => {
+                const i = todos.indexOf(l);
+                return (
+                  <div key={l} id={`${id}-${i}`} role="option" aria-selected={l === valor} data-ativo={i === ativo || undefined}
+                       onPointerDown={(e) => e.preventDefault()} onClick={() => escolher(l)} onPointerMove={() => i !== ativo && setAtivo(i)}
+                       className={`cursor-pointer px-2.5 py-1.5 text-xs text-escuro ${i === ativo ? 'bg-destaque-claro' : ''} ${l === valor ? 'font-bold' : ''}`}>
+                    {rotulo(l)}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+          {!todos.length && <p className="px-2.5 py-3 text-center text-xs text-suave">Nenhum local encontrado</p>}
+        </div>,
+        document.body,
+      )}
+    </div>
+  );
+}
+
 /** Faixa de anos: campos de ano nas pontas e dois cursores sobre a mesma trilha. */
 export function FaixaAnos({
   titulo, min, max, valor, onChange,
@@ -219,7 +339,7 @@ export function FaixaAnos({
         </div>
         <div className="relative mx-1.5 h-5">
           <div className="absolute left-0 right-0 top-1/2 h-1 -translate-y-1/2 bg-slate-200" />
-          <div className="absolute top-1/2 h-1 -translate-y-1/2 bg-escuro" style={{ left: `${pos(a)}%`, right: `${100 - pos(b)}%` }} />
+          <div className="absolute top-1/2 h-1 -translate-y-1/2 bg-destaque" style={{ left: `${pos(a)}%`, right: `${100 - pos(b)}%` }} />
           <input type="range" min={min} max={max} step={1} value={a} aria-label="Ano inicial" className="faixa"
                  onChange={(e) => onChange([Math.min(+e.target.value, b), b])} />
           <input type="range" min={min} max={max} step={1} value={b} aria-label="Ano final" className="faixa"
@@ -246,7 +366,7 @@ function CampoAno({ valor, rotulo, onChange }: { valor: number; rotulo: string; 
       onChange={(e) => setTexto(e.target.value.replace(/\D/g, '').slice(0, 4))}
       onBlur={confirmar}
       onKeyDown={(e) => e.key === 'Enter' && confirmar()}
-      className="w-[4.5rem] border border-slate-300 bg-white px-1.5 py-0.5 text-xs font-semibold tabular-nums text-slate-800 outline-none focus:border-escuro"
+      className="w-[4.5rem] border border-borda bg-white px-1.5 py-0.5 text-xs font-semibold tabular-nums text-slate-800 outline-none focus:border-destaque"
     />
   );
 }
@@ -289,7 +409,7 @@ export function Marcar({
 
 /** Amostra da cor de um grupo de uso na legenda dos CVCOs (vazado = posição aproximada). */
 export function PontoCvco({ grupo, vazado }: { grupo?: number; vazado?: boolean }) {
-  const cor = grupo == null ? '#6f7778' : CORES_CVCO[grupo];
+  const cor = grupo == null ? '#727376' : CORES_CVCO[grupo];
   return (
     <svg width="10" height="10" className="flex-none" aria-hidden>
       <circle cx="5" cy="5" r={vazado ? 3.6 : 4.5} fill={vazado ? '#fff' : cor} stroke={vazado ? cor : 'none'} strokeWidth={1.6} />

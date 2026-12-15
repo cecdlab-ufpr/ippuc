@@ -5,10 +5,10 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-export const TEXTO_EIXO = '#6f7778';
-const GRADE = '#e5e9f0';
-const EIXO = '#c9cfcd';
-const REFERENCIA = '#6f7778';
+export const TEXTO_EIXO = '#727376';
+const GRADE = '#dcddde';
+const EIXO = '#bdbfc1';
+const REFERENCIA = '#727376';
 
 export interface Serie {
   nome: string;
@@ -61,7 +61,7 @@ function medir(texto: string, px = 11): number {
   if (typeof document !== 'undefined') {
     ctx ??= document.createElement('canvas').getContext('2d');
     if (ctx) {
-      ctx.font = `${px}px Roboto, "Segoe UI", sans-serif`;
+      ctx.font = `${px}px "Helvetica LT Std", "Helvetica Neue", Helvetica, Arial, sans-serif`;
       return ctx.measureText(texto).width;
     }
   }
@@ -261,7 +261,7 @@ export function Barras({
                           linhas: [...series.map((s) => ({ nome: s.nome, cor: s.cor, valor: s.valores[i] == null ? '—' : formato(s.valores[i]!) + sufixo })),
                             ...(extras?.(i) ?? []).map(([nome, valor]) => ({ nome, valor }))] });
                       }} />
-                <text x={m.l - 6} y={m.t + i * banda + banda / 2} dy="0.32em" textAnchor="end" fontSize={10.5} fill="#334155" pointerEvents="none">
+                <text x={m.l - 6} y={m.t + i * banda + banda / 2} dy="0.32em" textAnchor="end" fontSize={10.5} fill="#231f20" pointerEvents="none">
                   {cortar(c, m.l - 8, 10.5)}
                 </text>
                 {series.map((s, j) => {
@@ -377,7 +377,7 @@ export function Linhas({
     <div ref={ref} className={`relative w-full ${preencher ? 'h-full min-h-[160px]' : ''}`} style={preencher ? undefined : { height: h }}>
       {w > 0 && (
         <svg width={w} height={h} onMouseMove={mover} onMouseLeave={() => setFoco(null)} role="img" className="absolute inset-0">
-          {titulo && <text x={m.l} y={14} fontSize={12} fontWeight={500} fill="#334155">{titulo}</text>}
+          {titulo && <text x={m.l} y={14} fontSize={12} fontWeight={700} fill="#231f20">{titulo}</text>}
           {tk.map((v) => (
             <g key={v}>
               <line x1={m.l} x2={m.l + iw} y1={sy(v)} y2={sy(v)} stroke={GRADE} />
@@ -395,7 +395,7 @@ export function Linhas({
                     paintOrder="stroke" stroke="#fff" strokeWidth={3}>{marco.rotulo}</text>
             </g>
           )}
-          {foco && <line x1={sx(x[foco.i])} x2={sx(x[foco.i])} y1={m.t} y2={m.t + ih} stroke="#94a3b8" strokeWidth={1} />}
+          {foco && <line x1={sx(x[foco.i])} x2={sx(x[foco.i])} y1={m.t} y2={m.t + ih} stroke="#727376" strokeWidth={1} />}
           {series.map((s, k) => (
             <g key={s.nome}>
               <path d={caminhos[k]} fill="none" stroke={s.cor} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
@@ -461,8 +461,8 @@ export function Halteres({
                         setDica({ x: e.clientX - r.left, y: e.clientY - r.top, titulo: detalhe ? detalhe(i) : c,
                           linhas: [a, b].map((s) => ({ nome: s.nome, cor: s.cor, valor: s.valores[i] == null ? '—' : formato(s.valores[i]!) + sufixo })) });
                       }} />
-                <text x={m.l - 8} y={yc} dy="0.32em" textAnchor="end" fontSize={10.5} fill="#334155" pointerEvents="none">{cortar(c, m.l - 10, 10.5)}</text>
-                {va != null && vb != null && <line x1={sx(va)} x2={sx(vb)} y1={yc} y2={yc} stroke="#cbd5e1" strokeWidth={2} pointerEvents="none" />}
+                <text x={m.l - 8} y={yc} dy="0.32em" textAnchor="end" fontSize={10.5} fill="#231f20" pointerEvents="none">{cortar(c, m.l - 10, 10.5)}</text>
+                {va != null && vb != null && <line x1={sx(va)} x2={sx(vb)} y1={yc} y2={yc} stroke="#bdbfc1" strokeWidth={2} pointerEvents="none" />}
                 {[[b, vb], [a, va]].map(([s, v]) => (v == null ? null : (
                   <circle key={(s as Serie).nome} cx={sx(v as number)} cy={yc} r={4.5} fill={(s as Serie).cor} stroke="#fff" strokeWidth={2} pointerEvents="none" />
                 )))}

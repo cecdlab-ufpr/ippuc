@@ -19,7 +19,7 @@ export interface Cvcos {
 }
 
 /** Cor de cada grupo da legenda (fora da escala amarelo–vermelho do calor; distinguíveis também por daltônicos). */
-export const CORES_CVCO = ['#3987e5', '#4a3aa7', '#0b7a4b', '#e0409f'];
+export const CORES_CVCO = ['#27bec9', '#64449b', '#06a74c', '#231f20'];
 export const GRUPOS_CVCO = ['Habitação unifamiliar ou em série', 'Habitação coletiva', 'Comércio e serviço', 'Uso misto e outros'];
 
 export async function carregarCvcos(): Promise<Cvcos> {

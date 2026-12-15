@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import Link from 'next/link';
-import Rodape from '../components/Rodape';
+import { COR_SERC } from '../lib/cores';
 
 type Anel = number[][];
 type Geo = { features: { geometry: { type: string; coordinates: unknown } }[] };
@@ -53,11 +53,11 @@ export default function Inicio() {
             <p className="portal-law">Lei Complementar nº 150/2025 · Decretos nº 418 a 422/2026</p>
           </div>
           <div className="portal-art">
-            <svg viewBox="0 0 400 280" role="img" aria-label="Município de Curitiba, com o perímetro do SERC em azul">
-              {fundo.map((p, i) => <path key={`b${i}`} d={p} fill="#f6faf7" stroke="#99b7a6" strokeWidth={0.55} />)}
-              {serc.map((p, i) => <path key={`s${i}`} d={p} fill="#1b5e9e" fillOpacity={0.86} stroke="#00593a" strokeWidth={1.3} />)}
-              <rect x="18" y="250" width="9" height="9" fill="#1b5e9e" />
-              <text x="33" y="259" fontSize="10" fill="#00593a">SERC · Setor Especial da Região Central</text>
+            <svg viewBox="0 0 400 280" role="img" aria-label="Município de Curitiba, com o perímetro do SERC em roxo">
+              {fundo.map((p, i) => <path key={`b${i}`} d={p} fill="#ffffff" stroke="#bdbfc1" strokeWidth={0.55} />)}
+              {serc.map((p, i) => <path key={`s${i}`} d={p} fill={COR_SERC} />)}
+              <rect x="18" y="250" width="9" height="9" fill={COR_SERC} />
+              <text x="33" y="259" fontSize="10" fill="#231f20">SERC · Setor Especial da Região Central</text>
             </svg>
           </div>
         </section>
@@ -66,33 +66,32 @@ export default function Inicio() {
         <section className="portal-grid" aria-label="Abas do painel">
           {ABAS.map((a) => (
             <Link key={a.href} className="portal-card" href={a.href}>
+              <div className="barra-titulo"><h2>{a.titulo}</h2></div>
               <span className="num">{a.num}</span>
-              <h2>{a.titulo}</h2>
               <p>{a.texto}</p>
-              <span className="link">{a.link} →</span>
+              <span className="link botao">{a.link} →</span>
             </Link>
           ))}
         </section>
 
         <section className="portal-context">
           <article>
-            <h2>Sobre o recorte territorial</h2>
+            <div className="barra-titulo"><h2>Sobre o recorte territorial</h2></div>
             <p>
               O Setor Especial da Região Central (SERC) é analisado em comparação com o restante do município. As abas
               podem ter períodos, critérios e filtros distintos.
             </p>
           </article>
           <article>
-            <h2>Metodologia e fontes</h2>
+            <div className="barra-titulo"><h2>Metodologia e fontes</h2></div>
             <p>
               Consulte as regras de tratamento, definições, fórmulas, limites de interpretação e fontes de dados de cada
               aba.
             </p>
-            <Link href="/notas/">Acessar notas técnicas →</Link>
+            <Link className="botao" href="/notas/">Acessar notas técnicas →</Link>
           </article>
         </section>
       </main>
-      <Rodape />
     </>
   );
 }

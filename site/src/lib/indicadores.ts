@@ -5,6 +5,7 @@
 //   permanência: o ponto da curva do marco escolhido no último dia do período.
 // Datas são textos "AAAA-MM-DD" e meses "AAAA-MM": comparar os textos compara as datas.
 
+import { CORES_AREA } from './cores';
 import { decodificar, type TabelaCompacta } from './tabelas';
 
 export type Tipo = 'contagem' | 'razao' | 'sobrevivencia' | 'permanencia';
@@ -94,7 +95,7 @@ export class Dados {
     }
   }
 
-  cor = (area: string) => this.painel.cores[area] ?? '#898781';
+  cor = (area: string) => CORES_AREA[area] ?? this.painel.cores[area] ?? '#727376';
   tipo = (ind: string) => this.indicadores[ind].tipo;
   razao = (ind: string) => PORCENTAGEM.includes(this.tipo(ind));
   marco = (id: string) => this.marcos.find((m) => m.id === id)!;

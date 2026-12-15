@@ -12,7 +12,7 @@ import { csv, type TabelaDados } from '../lib/tabelas';
 export function BotaoNota({ secao, className = '' }: { secao: 'descritiva' | 'indicadores' | 'mapa'; className?: string }) {
   return (
     <Link href={`/notas/#${secao}`} title="Fontes, regras de cálculo e limitações desta aba"
-          className={`flex h-7 flex-none items-center gap-1.5 border border-borda bg-white px-2.5 text-[13px] font-semibold text-destaque hover:bg-destaque-claro ${className}`}>
+          className={`botao flex h-7 flex-none items-center gap-1.5 border border-borda bg-white px-2.5 text-[13px] text-destaque hover:bg-destaque-claro ${className}`}>
       <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
         <path d="M9.5 1.5H3.5v13h9V4.5zM9.5 1.5v3h3M5.5 8h5M5.5 11h5" />
       </svg>
@@ -21,11 +21,11 @@ export function BotaoNota({ secao, className = '' }: { secao: 'descritiva' | 'in
   );
 }
 
-/** Faixa branca abaixo do cabeçalho verde: título, subtítulo, ações e o botão da nota técnica (igual à do mapa). */
+/** Faixa branca abaixo das abas: título, subtítulo, ações e o botão da nota técnica (igual à do mapa). */
 export function CabecalhoPagina({ titulo, subtitulo, nota, children }: { titulo: string; subtitulo?: ReactNode; nota?: 'descritiva' | 'indicadores'; children?: ReactNode }) {
   return (
-    <header className="flex flex-none flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-borda bg-white px-3.5 py-2.5 text-escuro desk:h-[54px] desk:flex-nowrap desk:gap-3 desk:px-5 desk:py-0">
-      <h1 className="flex-auto text-base font-bold tracking-tight desk:flex-none desk:text-lg">{titulo}</h1>
+    <header className="flex flex-none flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-borda bg-white px-3.5 py-2.5 text-escuro desk:h-[46px] desk:flex-nowrap desk:gap-3 desk:px-5 desk:py-0">
+      <h1 className="titulo-cond flex-auto desk:flex-none !text-[21px]">{titulo}</h1>
       {subtitulo && <div className="order-3 w-full text-xs text-suave desk:order-none desk:w-auto desk:text-[13px]">{subtitulo}</div>}
       {(children || nota) && <div className="order-2 flex flex-none items-center gap-2 desk:order-none desk:ml-auto">{children}{nota && <BotaoNota secao={nota} />}</div>}
     </header>
@@ -93,9 +93,9 @@ export function Info({ titulo, children, obs }: { titulo: string; children: Reac
       <button ref={alvo} type="button" aria-label={`Sobre este quadro: ${titulo}`} aria-describedby={aberto ? id : undefined}
               onPointerEnter={(e) => e.pointerType === 'mouse' && abrir()} onPointerLeave={(e) => e.pointerType === 'mouse' && fechar()}
               onFocus={abrir} onBlur={fechar} onClick={abrir}
-              className="-m-1 inline-grid flex-none cursor-help place-items-center p-1 text-suave hover:text-destaque">
-        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden>
-          <circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" strokeWidth="1.3" />
+              className="-m-1 inline-grid flex-none cursor-help place-items-center p-1 text-informacao">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+          <circle cx="8" cy="8" r="7" fill="#fff" stroke="currentColor" strokeWidth="1.6" />
           <path d="M8 7.2v4.2M8 4.6v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       </button>
@@ -119,8 +119,8 @@ export function Alternar<T extends string>({ opcoes, valor, onChange, rotulo }: 
     <div className="flex flex-wrap gap-1" role="group" aria-label={rotulo}>
       {opcoes.map((o) => (
         <button key={o} type="button" aria-pressed={valor === o} onClick={() => onChange(o)}
-                className={`h-6 border px-2 text-[11.5px] font-semibold transition-colors
-                  ${valor === o ? 'border-filete bg-filete text-escuro' : 'border-borda bg-white text-destaque hover:bg-destaque-claro'}`}>
+                className={`botao h-6 border px-2 text-[12.5px] transition-colors
+                  ${valor === o ? 'border-destaque bg-destaque text-escuro' : 'border-borda bg-white text-destaque hover:bg-destaque-claro'}`}>
           {o}
         </button>
       ))}
@@ -154,8 +154,8 @@ export function BotaoDados({ tabela, arquivo }: { tabela: TabelaDados; arquivo: 
   return (
     <div ref={caixa} className="flex-none">
       <button type="button" onClick={() => setAberto((v) => !v)} aria-expanded={aberto} title="Ver a tabela usada no gráfico e baixar em CSV"
-              className={`flex h-6 items-center gap-1 border px-2 text-[11.5px] font-semibold transition-colors
-                ${aberto ? 'border-escuro bg-destaque-claro text-escuro' : 'border-borda bg-white text-destaque hover:bg-destaque-claro'}`}>
+              className={`botao flex h-6 items-center gap-1 border px-2 text-[12.5px] transition-colors
+                ${aberto ? 'border-destaque bg-destaque-claro text-escuro' : 'border-borda bg-white text-destaque hover:bg-destaque-claro'}`}>
         <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
           <path d="M2 3h12v10H2zM2 6.5h12M2 10h12M6.5 3v10" />
         </svg>
@@ -163,11 +163,11 @@ export function BotaoDados({ tabela, arquivo }: { tabela: TabelaDados; arquivo: 
       </button>
       {aberto && createPortal(
         <div ref={cartao} style={{ visibility: 'hidden' }}
-             className="fixed left-0 top-0 z-[200] flex w-[min(560px,calc(100vw-16px))] flex-col border border-slate-300 bg-white p-2 shadow-2xl">
+             className="fixed left-0 top-0 z-[200] flex w-[min(560px,calc(100vw-16px))] flex-col border border-borda bg-white p-2 shadow-2xl">
           <div className="max-h-72 min-h-0 flex-1 overflow-auto">
             <table className="w-full border-collapse text-[11.5px]">
               <thead className="sticky top-0">
-                <tr>{tabela.colunas.map((c, i) => <th key={c} className={`border border-borda bg-destaque-claro px-2 py-1 font-semibold text-escuro ${i ? 'text-right' : 'text-left'}`}>{c}</th>)}</tr>
+                <tr>{tabela.colunas.map((c, i) => <th key={c} className={`border border-borda bg-white px-2 py-1 font-negra text-[10.5px] font-normal uppercase text-escuro ${i ? 'text-right' : 'text-left'}`}>{c}</th>)}</tr>
               </thead>
               <tbody>
                 {tabela.linhas.map((l, i) => (
@@ -182,7 +182,7 @@ export function BotaoDados({ tabela, arquivo }: { tabela: TabelaDados; arquivo: 
               </tbody>
             </table>
           </div>
-          <button type="button" onClick={baixar} className="mt-2 flex-none self-start border border-escuro bg-escuro px-2.5 py-1 text-[11.5px] font-semibold text-white hover:bg-destaque">
+          <button type="button" onClick={baixar} className="mt-2 flex-none self-start botao border border-destaque bg-destaque px-2.5 py-1 text-[11.5px] font-bold text-escuro hover:bg-destaque-claro">
             Baixar CSV
           </button>
         </div>,
@@ -204,9 +204,9 @@ export function Quadro({
   className?: string;
 }) {
   return (
-    <section className={`flex min-w-0 flex-col border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] ${className}`}>
-      <div className="flex items-start gap-2 border-b border-linha px-3 py-2">
-        <h2 className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-semibold leading-snug text-escuro">
+    <section className={`flex min-w-0 flex-col border border-borda bg-white ${className}`}>
+      <div className="barra-titulo">
+        <h2 className="flex min-w-0 flex-1 items-center gap-2">
           <span>{titulo}</span>
           {info}
         </h2>
@@ -218,7 +218,7 @@ export function Quadro({
   );
 }
 
-/** Cartão de número do topo da página. */
+/** Cartão de número do topo da página: o número grande, o rótulo embaixo e a comparação com a cidade. */
 export function Cartao({ rotulo, principal, secundario, barra, nota }: {
   rotulo: string;
   principal: [string, string];
@@ -227,23 +227,17 @@ export function Cartao({ rotulo, principal, secundario, barra, nota }: {
   nota?: string;
 }) {
   return (
-    <div className="flex min-w-0 flex-col border border-slate-200 border-t-[3px] border-t-destaque bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.06)]">
-      <div className="mb-1.5 text-[11.5px] font-semibold leading-tight text-tinta">{rotulo}</div>
-      <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
-        <div className="min-w-0">
-          <div className="text-[10px] uppercase tracking-wider text-suave">{principal[0]}</div>
-          <div className="text-[18px] font-bold leading-tight tabular-nums text-escuro">{principal[1]}</div>
-        </div>
-        {secundario && (
-          <div className="min-w-0">
-            <div className="text-[10px] uppercase tracking-wider text-suave">{secundario[0]}</div>
-            <div className="text-[13px] font-semibold leading-tight tabular-nums text-texto">{secundario[1]}</div>
-          </div>
-        )}
+    <div className="flex min-w-0 flex-col border border-borda bg-white px-3 py-2">
+      <div className="numero text-[30px]">
+        {principal[1]}<span className="ml-1.5 font-cond text-[13px] font-bold uppercase text-suave">{principal[0]}</span>
       </div>
+      <div className="rotulo-numero mb-1.5 mt-0.5">{rotulo}</div>
+      {secundario && (
+        <div className="mt-auto text-[12px] text-texto">{secundario[0]}: <b className="tabular-nums">{secundario[1]}</b></div>
+      )}
       {barra != null && (
-        <div className="mt-2 h-1 bg-slate-200">
-          <div className="h-1 bg-azul" style={{ width: `${Math.min(100, Math.max(1, barra))}%` }} />
+        <div className="mt-1 h-1.5 bg-linha">
+          <div className="h-1.5 bg-ciano" style={{ width: `${Math.min(100, Math.max(1, barra))}%` }} />
         </div>
       )}
       {nota && <div className="mt-1 text-[11px] text-suave">{nota}</div>}

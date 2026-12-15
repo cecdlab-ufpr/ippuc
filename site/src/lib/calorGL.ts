@@ -6,7 +6,7 @@
 // tempo: arrastar e dar zoom não recalcula nada, só escolhe qual nível desenhar.
 //
 // O desenho segue a mesma fórmula do heatmap do MapLibre (núcleo gaussiano somado numa textura com 1/4
-// da resolução da tela e depois colorido por uma rampa), para o visual não mudar.
+// ou 1/2 da resolução da tela), mas a densidade é pintada em faixas de cor, não numa rampa contínua.
 
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapaML } from 'maplibre-gl';
 
@@ -17,8 +17,8 @@ export interface Parametros {
   intensidade: number;
 }
 
-// rampa de cores: posição (densidade 0–1) e cor RGBA (alfa 0–1)
-export type Rampa = [number, [number, number, number, number]][];
+// faixas de cor: a densidade em que cada uma começa (1 = vermelho) e a cor RGBA (alfa 0–1)
+export type Faixas = [number, [number, number, number, number]][];
 
 const VS_PONTOS = `#version 300 es
 in vec2 a_canto;          // canto do quadrado em volta do ponto (-1..1)
@@ -60,15 +60,33 @@ void main() {
   gl_Position = vec4(a_canto, 0.0, 1.0);
 }`;
 
+// Pinta em faixas (contorno preenchido, como no ParanáChuva). A densidade está em 1/4 ou 1/2 da resolução da tela:
+// a leitura bicúbica (4 amostras) arredonda os contornos e o fwidth suaviza o degrau na largura de 1 px.
 const FS_TELA = `#version 300 es
 precision highp float;
 in vec2 v_uv;
 uniform sampler2D u_densidade;
-uniform sampler2D u_rampa;
+uniform int u_n;
+uniform float u_lim[8];
+uniform vec4 u_cor[8];
 out vec4 cor;
+float densidade(vec2 uv) {
+  vec2 tam = vec2(textureSize(u_densidade, 0));
+  vec2 p = uv * tam - 0.5, i = floor(p), f = p - i;
+  vec2 w0 = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0;
+  vec2 w1 = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0;
+  vec2 w3 = f * f * f / 6.0;
+  vec2 w2 = 1.0 - w0 - w1 - w3;
+  vec2 g0 = w0 + w1, g1 = w2 + w3;
+  vec2 a = (i - 0.5 + w1 / g0) / tam, b = (i + 1.5 + w3 / g1) / tam;
+  return g0.y * (g0.x * texture(u_densidade, vec2(a.x, a.y)).r + g1.x * texture(u_densidade, vec2(b.x, a.y)).r)
+       + g1.y * (g0.x * texture(u_densidade, vec2(a.x, b.y)).r + g1.x * texture(u_densidade, vec2(b.x, b.y)).r);
+}
 void main() {
-  float t = texture(u_densidade, v_uv).r;
-  cor = texture(u_rampa, vec2(clamp(t, 0.0, 1.0), 0.5));
+  float t = densidade(v_uv);
+  float l = max(fwidth(t) * 0.7, 1e-5);
+  cor = vec4(0.0);
+  for (int k = 0; k < u_n; k++) cor = mix(cor, u_cor[k], smoothstep(u_lim[k] - l, u_lim[k] + l, t));
 }`;
 
 function compilar(gl: WebGL2RenderingContext, vs: string, fs: string) {
@@ -83,22 +101,6 @@ function compilar(gl: WebGL2RenderingContext, vs: string, fs: string) {
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'programa');
   return prog;
-}
-
-/** Rampa de 256 cores, pré-multiplicadas pelo alfa (como o MapLibre espera). */
-function montarRampa(rampa: Rampa) {
-  const px = new Uint8Array(256 * 4);
-  for (let i = 0; i < 256; i++) {
-    const t = i / 255;
-    let k = 0;
-    while (k < rampa.length - 2 && t > rampa[k + 1][0]) k++;
-    const [t0, c0] = rampa[k], [t1, c1] = rampa[k + 1];
-    const f = Math.min(Math.max((t - t0) / (t1 - t0), 0), 1);
-    const pre = (c: number[]) => [c[0] * c[3], c[1] * c[3], c[2] * c[3], c[3] * 255];
-    const a = pre(c0), b = pre(c1);
-    for (let j = 0; j < 4; j++) px[i * 4 + j] = Math.round(a[j] + (b[j] - a[j]) * f);
-  }
-  return px;
 }
 
 export class CamadaCalor implements CustomLayerInterface {
@@ -118,14 +120,13 @@ export class CamadaCalor implements CustomLayerInterface {
   private textura: WebGLTexture | null = null;
   private fbo: WebGLFramebuffer | null = null;
   private tamFbo = [0, 0];
-  private texRampa: WebGLTexture | null = null;
   private meioFloat = false;
 
   /**
    * @param origem   origem [x, y] em Mercator (0–1) das posições das células (precisão de float32)
    * @param parametros chamado a cada quadro: qual nível, raio, peso máximo e intensidade usar
    */
-  constructor(id: string, private origem: [number, number], private rampa: Rampa,
+  constructor(id: string, private origem: [number, number], private faixas: Faixas,
               private parametros: (map: MapaML) => Parametros) {
     this.id = id;
   }
@@ -147,14 +148,6 @@ export class CamadaCalor implements CustomLayerInterface {
     this.canto = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.canto);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
-
-    this.texRampa = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, this.texRampa);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, montarRampa(this.rampa));
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
 
   onRemove(_map: MapaML, gl: WebGLRenderingContext | WebGL2RenderingContext) {
@@ -162,7 +155,7 @@ export class CamadaCalor implements CustomLayerInterface {
     this.vaos.forEach((v) => v && g.deleteVertexArray(v));
     this.bufs.forEach((b) => b && g.deleteBuffer(b));
     [this.canto].forEach((b) => b && g.deleteBuffer(b));
-    [this.textura, this.texRampa].forEach((t) => t && g.deleteTexture(t));
+    if (this.textura) g.deleteTexture(this.textura);
     if (this.fbo) g.deleteFramebuffer(this.fbo);
     if (this.progPontos) g.deleteProgram(this.progPontos);
     if (this.progTela) g.deleteProgram(this.progTela);
@@ -198,8 +191,8 @@ export class CamadaCalor implements CustomLayerInterface {
     });
   }
 
-  private garantirFbo(gl: WebGL2RenderingContext) {
-    const w = Math.max(Math.ceil(gl.drawingBufferWidth / 4), 1), h = Math.max(Math.ceil(gl.drawingBufferHeight / 4), 1);
+  private garantirFbo(gl: WebGL2RenderingContext, divisor: number) {
+    const w = Math.max(Math.ceil(gl.drawingBufferWidth / divisor), 1), h = Math.max(Math.ceil(gl.drawingBufferHeight / divisor), 1);
     if (this.fbo && this.tamFbo[0] === w && this.tamFbo[1] === h) return;
     if (!this.textura) this.textura = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.textura);
@@ -215,12 +208,13 @@ export class CamadaCalor implements CustomLayerInterface {
     this.tamFbo = [w, h];
   }
 
-  // 1º passo (fora da tela): soma os núcleos de todas as células numa textura de 1/4 da resolução
+  // 1º passo (fora da tela): soma os núcleos de todas as células numa textura menor que a tela
   prerender(glBase: WebGLRenderingContext | WebGL2RenderingContext, args: CustomRenderMethodInput) {
     const gl = glBase as WebGL2RenderingContext;
     if (!this.map || !this.progPontos) return;
     this.enviarPendentes(gl);
-    this.garantirFbo(gl);
+    const p = this.parametros(this.map);
+    this.garantirFbo(gl, p.raio < 30 ? 2 : 4); // núcleo pequeno (cidade inteira) pede mais detalhe
     const anterior = gl.getParameter(gl.FRAMEBUFFER_BINDING);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
     gl.viewport(0, 0, this.tamFbo[0], this.tamFbo[1]);
@@ -230,7 +224,6 @@ export class CamadaCalor implements CustomLayerInterface {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
-    const p = this.parametros(this.map);
     const n = this.qtd[p.nivel] || 0;
     if (n) {
       gl.enable(gl.BLEND);
@@ -257,7 +250,7 @@ export class CamadaCalor implements CustomLayerInterface {
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
   }
 
-  // 2º passo (na tela): pinta a densidade com a rampa de cores
+  // 2º passo (na tela): pinta a densidade em faixas de cor
   render(glBase: WebGLRenderingContext | WebGL2RenderingContext) {
     const gl = glBase as WebGL2RenderingContext;
     if (!this.progTela || !this.textura) return;
@@ -268,10 +261,11 @@ export class CamadaCalor implements CustomLayerInterface {
     gl.disable(gl.STENCIL_TEST);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.textura);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, this.texRampa);
     gl.uniform1i(gl.getUniformLocation(this.progTela, 'u_densidade'), 0);
-    gl.uniform1i(gl.getUniformLocation(this.progTela, 'u_rampa'), 1);
+    gl.uniform1i(gl.getUniformLocation(this.progTela, 'u_n'), this.faixas.length);
+    gl.uniform1fv(gl.getUniformLocation(this.progTela, 'u_lim'), this.faixas.map(([lim]) => lim));
+    // cores pré-multiplicadas pelo alfa, como o MapLibre espera
+    gl.uniform4fv(gl.getUniformLocation(this.progTela, 'u_cor'), this.faixas.flatMap(([, [r, g, b, al]]) => [(r / 255) * al, (g / 255) * al, (b / 255) * al, al]));
     const a = gl.getAttribLocation(this.progTela, 'a_canto');
     gl.bindVertexArray(null);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.canto);

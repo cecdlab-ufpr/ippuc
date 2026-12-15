@@ -11,7 +11,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type { FeatureCollection, Geometry, Point } from 'geojson';
 import { useEffect, useRef, useState } from 'react';
 import { calibrar, nivelDaVista, raioAtual, type Calibracao, type DadosCalor, type Malhas } from '../lib/calor';
-import { CamadaCalor, type Rampa } from '../lib/calorGL';
+import { CamadaCalor, type Faixas } from '../lib/calorGL';
 import { PontoCvco } from './Controles';
 import { BASE_PATH, type Base, type Malha } from '../lib/dados';
 import { CORES_CVCO, GRUPOS_CVCO, type Cvcos, type PropCvco } from '../lib/cvco';
@@ -20,12 +20,12 @@ import { CORES_SUBSETOR, COR_SERC, COR_TITULO, COR_UIP, rgba } from '../lib/core
 const ZOOM_MAX = 17;
 const TRANSICAO_MS = 250;
 
-// mesma escala de cores do painel em Dash (densidade 0–1)
-const RAMPA: Rampa = [
-  [0, [254, 224, 139, 0]], [0.3, [254, 224, 139, 0.35]], [0.55, [253, 174, 97, 0.8]],
-  [0.8, [244, 109, 67, 1]], [1, [178, 24, 43, 1]],
+// faixas do calor: a densidade em que cada uma começa (fração do valor que chega ao vermelho) e a cor.
+// Abaixo da primeira, o mapa fica sem cor.
+const FAIXAS: Faixas = [
+  [0.1, [255, 237, 160, 0.7]], [0.25, [254, 204, 92, 0.8]], [0.4, [253, 157, 67, 0.88]],
+  [0.6, [244, 104, 50, 0.93]], [0.8, [220, 40, 32, 0.96]], [1, [150, 0, 38, 1]],
 ];
-const GRADIENTE = 'linear-gradient(to right, rgba(254,224,139,0) 0%, rgba(254,224,139,0.35) 30%, rgba(253,174,97,0.8) 55%, #f46d43 80%, #b2182b 100%)';
 
 const LARGURA_PRINCIPAIS: maplibregl.ExpressionSpecification = [
   'interpolate', ['exponential', 1.5], ['zoom'],
@@ -230,7 +230,7 @@ export default function Mapa({ base, malha, malhas, dados, regiao, perimetros, m
     const caixa = caixaDe(geometriaRegiao(malha, regiao)) ?? cidade;
     const map = new maplibregl.Map({
       container: div.current,
-      style: { version: 8, sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': '#ffffff' } }] },
+      style: { version: 8, sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': '#cfdad6' } }] },
       bounds: [[caixa[0], caixa[1]], [caixa[2], caixa[3]]],
       fitBoundsOptions: { padding: 28, maxZoom: 16.5 },
       // folga larga dos lados: com menos, um quadro largo não consegue mostrar a cidade inteira
@@ -271,18 +271,18 @@ export default function Mapa({ base, malha, malhas, dados, regiao, perimetros, m
                        layout: { 'line-join': 'round', 'line-cap': 'round' }, ...extra });
 
       // embaixo do calor
-      map.addLayer({ id: 'bairros-fundo', type: 'fill', source: 'bairros', paint: { 'fill-color': '#eceeed' } });
+      map.addLayer({ id: 'bairros-fundo', type: 'fill', source: 'bairros', paint: { 'fill-color': '#f3f6f5' } });
       linha('ruas-locais', 'ruas', '#ffffff', LARGURA_LOCAIS, { 'source-layer': 'locais', minzoom: 12.5 });
       linha('ruas-principais', 'ruas', '#ffffff', LARGURA_PRINCIPAIS, { 'source-layer': 'principais' });
       map.addLayer({ id: 'serc-fundo', type: 'fill', source: 'serc', paint: { 'fill-color': rgba(COR_SERC, 0.07) } });
-      linha('bairros-linha', 'bairros', '#a9b3ae', 0.7);
+      linha('bairros-linha', 'bairros', '#bdbfc1', 0.7);
       // calor
-      const calor = new CamadaCalor('calor', malhas.origem, RAMPA, parametros);
+      const calor = new CamadaCalor('calor', malhas.origem, FAIXAS, parametros);
       camada.current = calor;
       map.addLayer(calor);
       // por cima do calor
       linha('destaque', 'regiao', rgba(COR_TITULO, 0.85), 4.5);
-      linha('regionais', 'regionais', '#5f6d66', 2);
+      linha('regionais', 'regionais', '#727376', 2);
       linha('serc-linha', 'serc', COR_SERC, 3);
       malha.subsetores.features.forEach((f, i) => linha(`sub${i}`, `sub${i}`, CORES_SUBSETOR[f.properties.nome] ?? '#555555', 2.5));
       map.addLayer({ id: 'cvcos', type: 'circle', source: 'cvcos', paint: PINTURA_CVCO, layout: { visibility: 'none' } });
@@ -362,26 +362,28 @@ export default function Mapa({ base, malha, malhas, dados, regiao, perimetros, m
 
   return (
     // o MapLibre põe "position: relative" no próprio container: por isso ele fica dentro de uma caixa absoluta
-    <div className="absolute inset-0">
+    <div className="quadro-mapa absolute inset-0">
       <div ref={div} className="h-full w-full" />
       {mostrarCalor && escala != null && (
         <div
-          className="absolute bottom-2 left-2 z-[5] w-[168px] cursor-help rounded-md border border-borda bg-white/90 px-2 py-1 text-[10px] text-suave shadow-sm"
-          title="A cor é relativa à área visível: o vermelho marca as áreas mais densas do que está na tela. Os valores mudam com o zoom."
+          className="escala-calor absolute bottom-2 left-2 z-[5] cursor-help border border-borda bg-white/90 px-2 py-1 text-[10px] text-suave shadow-sm"
+          title={`Cada cor vale do número embaixo dela até o da seguinte. Sem cor: menos de ${redondo(escala * FAIXAS[0][0])} alvarás por km². As faixas são relativas à área visível e mudam com o zoom.`}
         >
           <div className="mb-0.5 font-medium text-texto">
             Alvarás por km² <span className="font-normal text-suave">(aprox.)</span>
           </div>
-          <div className="h-2 rounded-sm border border-borda" style={{ background: GRADIENTE }} />
-          <div className="mt-0.5 flex justify-between tabular-nums">
-            <span>0</span>
-            <span>{redondo(escala * 0.55)}</span>
-            <span>≥ {redondo(escala)}</span>
+          <div className="grid grid-cols-6">
+            {FAIXAS.map(([lim, [r, g, b, a]], i) => (
+              <div key={lim}>
+                <div className="h-2.5" style={{ background: `rgba(${r},${g},${b},${a})` }} />
+                <span className={`whitespace-nowrap tabular-nums ${i % 2 ? 'so-largo' : ''}`}>{i === FAIXAS.length - 1 && '≥ '}{redondo(escala * lim)}</span>
+              </div>
+            ))}
           </div>
         </div>
       )}
       {cvcos && contagemCvco && (
-        <div className={`absolute bottom-2 right-2 z-[5] ${mostrarCalor ? 'max-w-[calc(100%-192px)]' : 'max-w-[calc(100%-16px)]'} border border-borda bg-white/90 px-2 py-1 text-[10px] leading-[1.45] text-texto shadow-sm`}
+        <div className={`absolute bottom-2 right-2 z-[5] ${mostrarCalor ? 'legenda-cvco' : 'max-w-[calc(100%-16px)]'} border border-borda bg-white/90 px-2 py-1 text-[10px] leading-[1.45] text-texto shadow-sm`}
              aria-label="Legenda dos CVCOs" title="CVCOs (obras concluídas) neste local, no período escolhido">
           <div className="font-medium">CVCO <span className="font-normal text-suave">(obras concluídas)</span></div>
           {GRUPOS_CVCO.map((g, k) => gruposCvco.includes(k) && (

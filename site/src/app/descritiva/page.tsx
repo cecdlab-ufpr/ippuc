@@ -4,6 +4,7 @@
 // feitas no navegador a partir das tabelas agregadas de public/dados/descritiva.json.
 
 import { nomeNegocio } from '../../lib/calculo';
+import { CIANO, CIANO_CLARO, COR_RESTO, COR_SERC, LARANJA, PRETO, ROXO, VERDE } from '../../lib/cores';
 import { useEffect, useMemo, useState } from 'react';
 import { FaixaAnos, Marcar } from '../../components/Controles';
 import { Barras, Colunas, Halteres, Legenda, Linhas } from '../../components/Graficos';
@@ -20,8 +21,8 @@ interface Base { con: Con[]; emi: Emi[]; fec: Fec[]; sit: Sit[]; lotes: Lote[] }
 const ANO_MARCO = 2025;
 const SERC = 'SERC', RESTO = 'Restante da cidade';
 const RECORTES = [SERC, RESTO];
-const COR = { [SERC]: '#1b5e9e', [RESTO]: '#eb6834' } as Record<string, string>;
-const COR_RESIDENCIAL = '#2a78d6', COR_COMERCIAL = '#1baf7a';
+const COR = { [SERC]: COR_SERC, [RESTO]: COR_RESTO } as Record<string, string>;
+const COR_RESIDENCIAL = CIANO, COR_COMERCIAL = '#72bf44';
 const ALVARAS = 'Alvarás de construção', CVCO = 'CVCO';
 const SEM_CNAE = 'Sem CNAE (autônomo)';
 const TIPOS = ['local', 'apoio', 'remoto'];
@@ -79,21 +80,21 @@ function Painel({ base }: { base: Base }) {
   const limpar = () => { setPeriodo([2016, 2025]); setTipos(TIPOS); setNegocios(NEGOCIOS); };
 
   return (
-    <div className="flex min-h-[calc(100dvh-66px)] flex-col desk:h-screen">
+    <div className="flex min-h-[calc(100dvh-128px)] flex-col desk:h-screen">
       <CabecalhoPagina titulo="Estatística descritiva" nota="descritiva" subtitulo={`Alvarás, obras concluídas, atividades econômicas e lotes do SERC · ${a === b ? a : `${a}–${b}`}`} />
       <div className="flex min-h-0 flex-1 flex-col desk:flex-row">
         <button type="button" onClick={() => setFiltrosAbertos((v) => !v)}
-                className="mx-2.5 mt-2.5 flex items-center gap-2 border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-escuro desk:hidden">
+                className="mx-2.5 mt-2.5 flex items-center gap-2 border border-borda bg-white px-3.5 py-2.5 text-sm font-semibold text-escuro desk:hidden">
           Filtros
-          {ativos > 0 && <span className="bg-escuro px-1.5 text-[10px] font-bold leading-4 text-white">{ativos}</span>}
+          {ativos > 0 && <span className="bg-destaque px-1.5 text-[10px] font-bold leading-4 text-escuro">{ativos}</span>}
           <span className="ml-auto text-slate-500">{filtrosAbertos ? '▴' : '▾'}</span>
         </button>
-        <aside className={`${filtrosAbertos ? 'block' : 'hidden'} mx-2.5 border border-t-0 border-slate-200 bg-white px-4 pb-3
+        <aside className={`${filtrosAbertos ? 'block' : 'hidden'} mx-2.5 border border-t-0 border-borda bg-white px-4 pb-3
                            desk:mx-0 desk:w-[288px] desk:flex-none desk:overflow-y-auto desk:border-y-0 desk:border-l-0 ${recolhido ? 'desk:hidden' : 'desk:block'}`}>
           <div className="flex items-center justify-between border-b border-linha py-3">
             <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Filtros</span>
             <div className="flex items-center gap-3">
-              {ativos > 0 && <button type="button" onClick={limpar} className="text-[11px] font-semibold text-red-600 hover:underline">Limpar filtros</button>}
+              {ativos > 0 && <button type="button" onClick={limpar} className="text-[11px] font-semibold text-critico hover:underline">Limpar filtros</button>}
               <button type="button" onClick={() => setRecolhido(true)} className="hidden items-center gap-1 text-xs text-slate-600 hover:text-escuro desk:flex">
                 <span aria-hidden>‹</span> Recolher
               </button>
@@ -106,7 +107,7 @@ function Painel({ base }: { base: Base }) {
             <Caixas titulo="Tipo de negócio" opcoes={NEGOCIOS} valor={negociosSel} onChange={setNegocios} rotulo={nomeNegocio} />
           </div>
           {semMarcar && (
-            <p className="mt-2 border-l-4 border-amber-400 bg-amber-50 px-2 py-1.5 text-[11px] leading-snug text-amber-900">
+            <p className="mt-2 border-l-4 border-atencao bg-amber-50 px-2 py-1.5 text-[11px] leading-snug text-amber-900">
               Marque ao menos uma opção em cada grupo. Sem nenhuma marcada, o painel considera todas.
             </p>
           )}
@@ -122,7 +123,7 @@ function Painel({ base }: { base: Base }) {
         </aside>
         {recolhido && (
           <button type="button" onClick={() => setRecolhido(false)} title="Mostrar os filtros"
-                  className="hidden w-9 flex-none flex-col items-center gap-2 border-r border-slate-200 bg-white pt-3 text-xs font-semibold text-slate-600 hover:text-escuro desk:flex">
+                  className="hidden w-9 flex-none flex-col items-center gap-2 border-r border-borda bg-white pt-3 text-xs font-semibold text-slate-600 hover:text-escuro desk:flex">
             <span aria-hidden>›</span>
             <span style={{ writingMode: 'vertical-rl' }} className="uppercase tracking-[0.12em]">Filtros</span>
           </button>
@@ -173,7 +174,9 @@ function Cartoes({ f, lotes }: { f: F; lotes: Lote[] }) {
   ] as never;
   const nLotes = soma(lotes, (l) => l.lotes), nUip = soma(lotes.filter((l) => l.uip), (l) => l.lotes);
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-7">
+    <section>
+      <div className="barra-titulo"><h2>Números do SERC</h2></div>
+      <div className="mt-1 grid grid-cols-2 gap-1 sm:grid-cols-4 xl:grid-cols-7">
       {itens.map(([rotulo, xs, v]) => {
         const serc = soma(xs.filter((x) => x.recorte === SERC), v as never), total = soma(xs, v as never);
         const p = pct(serc, total);
@@ -181,7 +184,8 @@ function Cartoes({ f, lotes }: { f: F; lotes: Lote[] }) {
       })}
       <Cartao rotulo="Lotes no SERC" principal={['Lotes', num(nLotes)]} secundario={['Com UIP', num(nUip)]} barra={pct(nUip, nLotes)}
               nota={`${num(pct(nUip, nLotes), 1)}% dos lotes têm UIP`} />
-    </div>
+      </div>
+    </section>
   );
 }
 
@@ -205,7 +209,7 @@ function ResidencialComercial({ base, periodo }: { base: Base; periodo: [number,
       info={<Info titulo="Quanto se constrói para morar e para trabalhar"
                   obs="Uso misto e outros usos ficam de fora. Os anos seguem o período escolhido na barra lateral.">
         <p>Número de construções aprovadas a cada ano, separadas pelo uso: <b>residencial</b> (habitação unifamiliar, em
-        série, coletiva, transitória e institucional) em azul e <b>comercial</b> (comércio e serviço) em verde.</p>
+        série, coletiva, transitória e institucional) em ciano e <b>comercial</b> (comércio e serviço) em verde.</p>
         <p>Use os botões de baixo para escolher a área (<b>Centro</b> = SERC, <b>Sem centro</b> = restante da
         cidade, <b>Total</b> = a cidade inteira) e a base: <b>Alvarás</b> são as licenças para construir; <b>CVCOs</b> são
         as obras concluídas.</p>
@@ -227,10 +231,10 @@ function ResidencialComercial({ base, periodo }: { base: Base; periodo: [number,
 // ---- 3. Participação do SERC
 function Participacao({ f }: { f: F }) {
   const medidas: [string, { ano: number; recorte: string }[], (x: never) => number, string][] = [
-    ['Unid. licenciadas', f.alv, (x: Con) => x.unidades_residenciais, '#2a78d6'],
-    ['Área liberada', f.alv, (x: Con) => x.area_m2, '#6250d6'],
-    ['Unid. com CVCO', f.cvco, (x: Con) => x.unidades_residenciais, '#0f8b8d'],
-    ['Comerciais', f.emi, (x: Emi) => x.alvaras, '#d97706'],
+    ['Unid. licenciadas', f.alv, (x: Con) => x.unidades_residenciais, ROXO],
+    ['Área liberada', f.alv, (x: Con) => x.area_m2, LARANJA],
+    ['Unid. com CVCO', f.cvco, (x: Con) => x.unidades_residenciais, CIANO],
+    ['Comerciais', f.emi, (x: Emi) => x.alvaras, PRETO],
   ] as never;
   const todosAnos = [...new Set(medidas.flatMap(([, xs]) => xs.map((x) => x.ano)))].sort((p, q) => p - q);
   const series = medidas.map(([nome, xs, v, cor]) => {
@@ -393,7 +397,7 @@ function Crescimento({ todas }: { todas: Emi[] }) {
       info={<Info titulo="Quais atividades crescem mais no centro"
                   obs="Só entram atividades com 30 ou mais alvarás no SERC em 2015–2019. Os períodos são fixos e não seguem o período da barra lateral. A base comercial da cidade quase dobra de 2020 para 2021, possivelmente por mudança de cadastro.">
         <p>Compara os alvarás comerciais emitidos em <b>2015–2019</b> com os de <b>2021–2025</b>, por atividade. O ponto
-        azul é o crescimento no SERC, o laranja é o crescimento no restante da cidade, e a linha cinza mostra a distância
+        roxo é o crescimento no SERC, o laranja é o crescimento no restante da cidade, e a linha cinza mostra a distância
         entre os dois.</p>
         <p>No alto ficam as 5 atividades que mais cresceram no SERC em comparação com a cidade; embaixo, as 5 que menos
         cresceram.</p>
@@ -442,9 +446,9 @@ function Lotes({ lotes }: { lotes: Lote[] }) {
       }} />}
       rodape={<Alternar rotulo="Território" opcoes={OPC} valor={vista} onChange={setVista} />}
     >
-      <Legenda itens={[{ nome: 'Lotes', cor: '#9fbddc' }, { nome: 'Lotes com UIP', cor: COR_COMERCIAL }]} />
+      <Legenda itens={[{ nome: 'Lotes', cor: CIANO_CLARO }, { nome: 'Lotes com UIP', cor: VERDE }]} />
       <Barras categorias={vis.map(([k]) => k)} sobrepor formato={(v) => num(v)} larguraRotulo={0.38}
-              series={[{ nome: 'Lotes', cor: '#9fbddc', valores: vis.map(([, g]) => g.lotes) }, { nome: 'Lotes com UIP', cor: COR_COMERCIAL, valores: vis.map(([, g]) => g.uip) }]} />
+              series={[{ nome: 'Lotes', cor: CIANO_CLARO, valores: vis.map(([, g]) => g.lotes) }, { nome: 'Lotes com UIP', cor: VERDE, valores: vis.map(([, g]) => g.uip) }]} />
     </Quadro>
   );
 }

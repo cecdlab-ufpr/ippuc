@@ -9,7 +9,6 @@ import path from 'node:path';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { CabecalhoPagina } from '../../components/Quadro';
-import Rodape from '../../components/Rodape';
 import type { Arquivo } from '../../lib/indicadores';
 import { REPOSITORIO } from '../../lib/dados';
 
@@ -64,12 +63,12 @@ export default function Notas() {
 
 
   return (
-    <div className="flex min-h-[calc(100dvh-66px)] flex-col">
+    <div className="flex min-h-[calc(100dvh-128px)] flex-col">
       <CabecalhoPagina titulo="Nota técnica" subtitulo="Fontes, regras de cálculo e limitações das três abas" />
 
       <div className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-6">
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6">
-          <nav aria-label="Sumário" className="nota-sumario border border-slate-200 bg-white px-4 py-3.5 lg:sticky lg:top-4 lg:max-h-[calc(100vh-32px)] lg:overflow-y-auto">
+          <nav aria-label="Sumário" className="nota-sumario border border-borda bg-white px-4 py-3.5 lg:sticky lg:top-4 lg:max-h-[calc(100vh-32px)] lg:overflow-y-auto">
             <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-500">Nesta página</p>
             <ul className="flex flex-col gap-0.5">
               {PARTES.map((p) => (
@@ -81,7 +80,7 @@ export default function Notas() {
             </ul>
           </nav>
 
-          <article className="nota border border-slate-200 bg-white px-4 py-5 sm:px-8 sm:py-7">
+          <article className="nota border border-borda bg-white px-4 py-5 sm:px-8 sm:py-7">
             <h1>Curitiba de Volta ao Centro: nota técnica</h1>
             <p>
               O painel acompanha o <strong>Programa Curitiba de Volta ao Centro</strong> com medidas descritivas e de
@@ -246,11 +245,11 @@ export default function Notas() {
               <Sub id="mapa-uso">
                 <ul>
                   <li><strong>Ver</strong>, no topo, escolhe o que aparece: só o mapa de calor dos alvarás, só os CVCOs em pontos ou os dois. Na visão só de CVCOs, o número de cada mapa é o de obras concluídas dos usos marcados.</li>
-                  <li><strong>Comparar</strong>, no topo, abre de 1 a 6 mapas. Cada mapa tem o seu local, escolhido no cabeçalho dele, com o número de alvarás e a participação no total de Curitiba.</li>
+                  <li><strong>Comparar</strong>, no topo, abre de 1 a 6 mapas. Cada mapa tem o seu local, escolhido no cabeçalho dele (na lista ou digitando parte do nome, com ou sem acento), com o número de alvarás e a participação no total de Curitiba.</li>
                   <li><strong>Vincular o período:</strong> com mais de um mapa aberto, o elo no canto de cada mapa liga ou desliga o período comum. Desligado, dá para comparar o mesmo local em anos diferentes. Como a cor é relativa a cada mapa, compare os períodos pelos números do cabeçalho.</li>
                   <li>Arraste para mover e use a roda do mouse (ou dois dedos) para aproximar; <em>enquadrar</em> volta ao local escolhido.</li>
-                  <li><strong>Mapa de calor:</strong> do amarelo ao vermelho, mais alvarás. A grade tem cerca de 40 m na escala do SERC, 110 m na de uma regional e 220 m na cidade. A cor é <strong>relativa à vista</strong>: compara lugares dentro do mesmo mapa; para comparar mapas, use os números do cabeçalho ou a escala no canto.</li>
-                  <li><strong>Linhas:</strong> azul = perímetro do SERC; coloridas = subsetores; cinza-escura = regionais; preta = local escolhido. Pontos laranja = lotes UIP.</li>
+                  <li><strong>Mapa de calor:</strong> em faixas de cor, do amarelo ao vermelho-escuro, mais alvarás. A legenda mostra em que valor cada faixa começa; áreas com pouca concentração ficam sem cor. A grade tem cerca de 40 m na escala do SERC, 110 m na de uma regional e 220 m na cidade. A cor é <strong>relativa à vista</strong>: compara lugares dentro do mesmo mapa; para comparar mapas, use os números do cabeçalho ou a escala no canto.</li>
+                  <li><strong>Linhas:</strong> roxa = perímetro do SERC; coloridas = subsetores; cinza-escura = regionais; preta = local escolhido. Pontos laranja = lotes UIP.</li>
                   <li><strong>CVCOs:</strong> escolha <em>CVCOs</em> ou <em>Os dois</em> em <em>Ver</em>, no topo; os usos são marcados na coluna de filtros. Passe o mouse (ou toque) num ponto para ver ano, uso, unidades e área; obras no mesmo lote ficam no mesmo ponto. De perto, o ponto vazado indica posição aproximada.</li>
                   <li>O fundo usa só bases do IPPUC: divisa dos bairros e eixo de ruas (as locais aparecem a partir da escala de um bairro).</li>
                 </ul>
@@ -280,7 +279,6 @@ export default function Notas() {
           </article>
         </div>
       </div>
-      <Rodape />
     </div>
   );
 }

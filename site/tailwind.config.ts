@@ -1,28 +1,33 @@
 import type { Config } from 'tailwindcss';
 
-// mesmas cores do painel em Dash (aba3_mapa/assets/estilo.css)
+// Cores e fontes do "Padrão gráfico para desenvolvimento de dashboards" do IPPUC (ver README)
 export default {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        marinho: '#1f2528',
-        azul: '#1b5e9e',
-        'verde-ippuc': '#009d5a',
-        destaque: '#008a4f',
-        escuro: '#00593a', // cabeçalho e marcações (o "azul do portal" deste site)
-        filete: '#8cc63f', // filete do cabeçalho e aba ativa
-        tinta: '#334155',
-        linha: '#e5e9f0',
+        destaque: '#00a859', // barras superior e inferior, título do mapa, números, botões
+        borda: '#bdbfc1', // molduras e detalhe da barra dos títulos
+        critico: '#ed3237',
+        atencao: '#ffcc29',
+        informacao: '#00afef',
+        ciano: '#00a1a6',
+        escuro: '#231f20', // preto dos títulos e textos do manual
+        texto: '#231f20',
+        tinta: '#3a3a3c',
+        suave: '#727376',
+        linha: '#dcddde',
         'destaque-claro': '#e6f4ec',
         'destaque-borda': '#b9dcc8',
-        fundo: '#ecedec',
-        cartao: '#ffffff',
-        borda: '#dcdfde',
-        texto: '#23292b',
-        suave: '#6f7778',
+        fundo: '#ffffff',
       },
-      fontFamily: { sans: ['var(--fonte)', 'Roboto', 'Segoe UI', 'system-ui', 'sans-serif'] },
+      // Helvetica LT Std, se instalada; senão, equivalentes livres (carregadas em app/layout.tsx)
+      fontFamily: {
+        sans: ['"Helvetica LT Std"', '"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
+        cond: ['"Helvetica LT Std Cond"', 'var(--fonte-cond)', '"Arial Narrow"', 'sans-serif'],
+        ultra: ['"Helvetica LT Std Ultra Compressed"', 'var(--fonte-ultra)', 'Impact', 'sans-serif'],
+        negra: ['"Helvetica LT Std Black"', 'var(--fonte-negra)', '"Arial Black"', 'sans-serif'],
+      },
       screens: { desk: '861px' },
     },
   },
