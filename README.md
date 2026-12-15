@@ -18,6 +18,7 @@ Cada aba é um painel independente, com a sua pasta:
 | 2. Indicadores econômicos | [`aba2_indicadores_economicos/`](aba2_indicadores_economicos/) | Os indicadores ECO-01 a ECO-08 do IPPUC, ao longo do tempo | Python (Dash) |
 | 3. Mapa interativo | [`aba3_mapa/`](aba3_mapa/) | Mapa dos alvarás comerciais, por região da cidade | Python (Dash) |
 | 3. Mapa interativo, versão site | [`aba3_next/`](aba3_next/) | O mesmo mapa como site estático, com até 6 mapas lado a lado e nota técnica | Next.js e MapLibre |
+| **As três abas, versão site** | [`site/`](site/) | O painel inteiro num site estático, publicado em https://cecdlab-ufpr.github.io/ippuc/ | Next.js e MapLibre |
 
 Detalhes de cada uma: [Aba 1](painel%201/painel/README.md),
 [Aba 2](aba2_indicadores_economicos/README.md) e [Aba 3, versão site](aba3_next/README.md).
